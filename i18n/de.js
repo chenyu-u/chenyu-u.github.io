@@ -2225,5 +2225,6 @@ window.CL_I18N.de = {
  "Third concept model (photo 3 of 4)": "Drittes Konzeptmodell (Foto 3 von 4)",
  "Video of the computer-aided design model (photo 4 of 4)": "Video des CAD-Modells (Foto 4 von 4)",
  "The 2024 structure going up (photo 2 of 2)": "Die Dosenskulptur 2024 im Aufbau (Foto 2 von 2)",
- "The car from another angle (photo 2 of 2)": "Das Auto aus einem anderen Blickwinkel (Foto 2 von 2)"
+ "The car from another angle (photo 2 of 2)": "Das Auto aus einem anderen Blickwinkel (Foto 2 von 2)",
+ "Last run <b>5.1 km</b> at 5:43 per km, November 28": "Letzter Lauf: <b>5,1 km</b> mit einer Geschwindigkeit von 5:43 pro km, 28. November"
 };

@@ -2229,5 +2229,6 @@ window.CL_I18N.zh = {
  "Third concept model (photo 3 of 4)": "第三个概念模型（第3张，共4张）",
  "Video of the computer-aided design model (photo 4 of 4)": "计算机辅助设计模型的视频（第4张，共4张）",
  "The 2024 structure going up (photo 2 of 2)": "2024年罐头雕塑搭建中（第2张，共2张）",
- "The car from another angle (photo 2 of 2)": "这辆车的另一个角度（第2张，共2张）"
+ "The car from another angle (photo 2 of 2)": "这辆车的另一个角度（第2张，共2张）",
+ "Last run <b>5.1 km</b> at 5:43 per km, November 28": "11月28日，最近一次跑步<b>5.1公里</b>，配速每公里5分43秒"
 };
