@@ -13,7 +13,7 @@ There is nothing to compile or build.
 | `index.html` | Home: the wind cover, then a full-screen 3D wind turbine (`turbine.js`) with text blocks spread over it; scrolling takes it apart one assembly at a time (blades, hub, nacelle, drivetrain, tower, foundation) and puts it back together |
 | `story.html` | "Follow the wind", the 3D journey from the Rockies to Calgary, Toronto and Delft (`world.js`) |
 | `experience.html` | Every role in full |
-| `projects.html` | Work: all projects, with filters |
+| `projects.html` | Work: all projects, with filters. The gearbox card at the top holds a live 3D SolidWorks model (`cad-viewer.js`) |
 | `life.html` | Running (Strava), hobbies, travel map, volunteering |
 | `resume.html` | Skills, education, awards, coursework, and the resume request form |
 | `classic.html` | Old one-page portfolio address: forwards to the page that now holds each section |
@@ -35,6 +35,7 @@ There is nothing to compile or build.
 | `site.css`, `site.js` | Look and behaviour of the experience, projects, life and resume pages (photo viewer, filters, running log, request form) |
 | `shell.css` | The header, footer and office tab every page shares |
 | `travel-map.js` | The travel map on the life page |
+| `cad-viewer.js` | 3D viewer for SolidWorks assemblies: ratio buttons, Run (gears turn at their true speeds), Explode, Covers, parts list, click a part to name it |
 | `project.css` | Layout of the project write-ups (colours come from the shared tokens) |
 
 ## Folders
@@ -45,8 +46,9 @@ There is nothing to compile or build.
 | `fonts/`, `vendor/` | Fonts and third-party libraries, served from this site (see `vendor/README.md`) |
 | `audio/` | Soundtrack recordings |
 | `code/` | Arduino sketches linked from the project pages |
+| `models/` | 3D models exported from SolidWorks (`.glb`) for the 3D viewer, one folder per project |
 | `i18n/` | Chinese (`zh.js`) and German (`de.js`) translations, plus `glossary.json` |
-| `tools/` | `shell.mjs` (writes the shared header and footer into every page), `i18n-sync.mjs` (finds and translates new English text), `optimize-images.mjs` (prepares photos) |
+| `tools/` | `shell.mjs` (writes the shared header and footer into every page), `i18n-sync.mjs` (finds and translates new English text), `optimize-images.mjs` (prepares photos), `cad.mjs` (shrinks a SolidWorks `.glb` export) |
 | `.github/workflows/` | Automations: nightly Strava update, automatic translation |
 
 ## Editing
@@ -76,6 +78,34 @@ node tools/optimize-images.mjs --replace travel/map/lisbon.jpg
 
 This writes `travel/map/lisbon.webp` at the right size and prints the `<img>` tag to paste,
 with its width and height. Keep your original photos somewhere outside this folder.
+
+### Adding a SolidWorks model
+
+Browsers cannot open `.SLDASM` or `.SLDPRT` files, so export the assembly once:
+
+1. Open the top-level assembly in SolidWorks.
+2. File > Save As, type **Extended Reality Binary (*.glb)**, Save. Every part keeps its SolidWorks name.
+3. Shrink it (about 3 MB down to about 0.3 MB, no visible change):
+
+```
+npm install --no-save @gltf-transform/core@4 @gltf-transform/extensions@4 @gltf-transform/functions@4 meshoptimizer@0.22   (once)
+node tools/cad.mjs "C:/path/My_Assembly.glb" models/my-project/my-assembly.glb
+```
+
+4. Put a viewer on any page that has the three.js import map (see `projects.html`):
+
+```html
+<div class="cad" data-cad
+     data-variants='[{"label":"Version A","src":"models/my-project/my-assembly.glb"}]'></div>
+<script type="module" src="cad-viewer.js"></script>
+```
+
+Add more entries to `data-variants` for versions of the same design (they become buttons).
+For a gear train, list the gears from input to output in `data-gears` as patterns of their
+part names, for example `'["^GB-21","^GB-10","^GB-11"]'`. Tooth counts are read from the names
+(`Pinion_24T`, `Compound_36T-16T`), and every part on a gear's axis turns with it.
+`data-parts` and `data-speeds` point at elements that receive the parts list and the shaft speeds.
+The header comment of `cad-viewer.js` lists every option.
 
 ### Trying the site on your computer
 

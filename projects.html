@@ -5,13 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" href="favicon.png" type="image/png" />
 <title>Projects · Chenyu Li</title>
-<meta name="description" content="Projects by Chenyu Li: wind turbine, ski-assist device, robotic arm simulation, Fitbit survey app, product redesigns and more." />
+<meta name="description" content="Projects by Chenyu Li: wind turbine, ski-assist device, robotic arm simulation, an interchangeable-ratio gearbox in 3D, Fitbit survey app, product redesigns and more." />
 <link rel="preload" href="fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="site.css?v=10" />
+<link rel="stylesheet" href="site.css?v=11" />
 <link rel="stylesheet" href="shell.css?v=8" />
 <link rel="stylesheet" href="site-prefs.css" />
 <script src="site-prefs.js"></script>
 <script src="site.js?v=10" defer></script>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script type="module" src="cad-viewer.js?v=1"></script>
 </head>
 <body data-page="projects">
 <!-- shell:header -->
@@ -51,6 +55,19 @@
       <button type="button" data-filter="community" aria-pressed="false">Community</button>
     </div>
     <div class="proj-grid">
+      <div class="proj-card cad-card" data-cat="mechanical" id="gearbox">
+        <div class="cad" data-cad data-variants='[{"label":"6:1","src":"models/gearbox/gearbox-a-6-1.glb"},{"label":"8:1","src":"models/gearbox/gearbox-b-8-1.glb"},{"label":"12:1","src":"models/gearbox/gearbox-c-12-1.glb"}]' data-gears='["^GB-21","^GB-10","^GB-11"]' data-parts="#gearbox-parts" data-speeds="#gearbox-speeds"></div>
+        <div class="proj-body">
+          <div class="proj-top"><span class="badge b-act">MIE243 Mechanical Engineering Design, 2026</span></div>
+          <h3>Interchangeable-Ratio Gearbox</h3>
+          <p>A two-stage spur gearbox I designed in <strong>SolidWorks</strong> with three gear ratios: <strong>6:1</strong>, <strong>8:1</strong> and <strong>12:1</strong>. The ratio is set by a swappable gear cassette. Only two parts change between versions, the input pinion and the large gear of the compound pair, while the housing, shafts, 64-tooth output gear, bushings and fasteners stay the same.</p>
+          <p>Every gear has a <strong>1 mm module</strong>, so each cassette pair (24 and 36, 20 and 40, or 15 and 45 teeth) meets at the same <strong>30 mm centre distance</strong> and fits the same housing. The second stage is a fixed 16 to 64 tooth reduction of 4:1.</p>
+          <p>The model on this card is the full SolidWorks assembly. Pick a ratio, press Run to watch each shaft turn at its true speed, pull the assembly apart with Explode, or click any part to see its name.</p>
+          <dl class="cad-speeds" id="gearbox-speeds"></dl>
+          <details class="cad-parts"><summary>Parts list</summary><div id="gearbox-parts"></div></details>
+          <div class="proj-tags"><span class="ptag">SolidWorks</span><span class="ptag">Gear Train Design</span><span class="ptag">Spur Gears</span><span class="ptag">Modular Design</span><span class="ptag">Design for Assembly</span><span class="ptag">Computer-Aided Design</span></div>
+        </div>
+      </div>
       <div class="proj-card has-thumbs" data-cat="mechanical">
         <div class="proj-img-wrap" data-images='["projects/vawt-delft-tunnel.webp","projects/vawt-1.webp","projects/vawt-2.webp","projects/vawt-delft-assembly.webp","utwind/alumni-fest-2026.webp"]'>
           <img width="900" height="1200" src="projects/vawt-delft-tunnel-1200.webp" srcset="projects/vawt-delft-tunnel-600.webp 600w, projects/vawt-delft-tunnel-1200.webp 1200w, projects/vawt-delft-tunnel.webp 1500w" sizes="(max-width: 760px) 92vw, 560px" alt="The team with the vertical-axis wind turbine in the wind tunnel at Delft University of Technology" class="proj-img" loading="lazy" decoding="async" />

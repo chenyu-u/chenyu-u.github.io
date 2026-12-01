@@ -5,7 +5,7 @@ Third-party libraries, copied here so the site loads them from its own address
 
 | Folder / file | Library | Version | Licence |
 |---|---|---|---|
-| `three/three.module.min.js`, `three/addons/` | [three.js](https://threejs.org) | r160 (0.160.0) | MIT |
+| `three/three.module.min.js`, `three/addons/` (includes GLTFLoader, OrbitControls and the meshopt decoder for `cad-viewer.js`) | [three.js](https://threejs.org) | r160 (0.160.0) | MIT |
 | `lenis.min.js` | [Lenis](https://github.com/darkroomengineering/lenis) smooth scrolling | 1.1.13 | MIT |
 | `leaflet/` | [Leaflet](https://leafletjs.com) maps | 1.9.4 | BSD 2-Clause |
 
