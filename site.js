@@ -175,14 +175,14 @@
         return 'mailto:info.chenyuli@gmail.com?subject=' + encodeURIComponent(data._subject) + '&body=' + encodeURIComponent(body);
       };
       btn.disabled = true; status.className = 'req-status'; status.textContent = 'Sending your request…';
-      clearTimeout(slow); slow = setTimeout(function () { status.textContent = 'Still sending, this can take a few seconds…'; }, 3500);
+      clearTimeout(slow); slow = setTimeout(function () { status.textContent = 'Still sending. This can take a few seconds.'; }, 3500);
       var ctl = 'AbortController' in window ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
       fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: ctl ? ctl.signal : undefined })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || String(j.success) === 'false') throw 0; }); })
         .then(function () { clearTimeout(timer); clearTimeout(slow); form.hidden = true; $('#req-done').hidden = false; })
         .catch(function () {
           clearTimeout(timer); clearTimeout(slow); btn.disabled = false; status.className = 'req-status err';
-          status.textContent = 'That didn\'t go through. ';
+          status.textContent = 'The request could not be sent. ';
           var a = document.createElement('a'); a.href = mailHref(); a.textContent = 'Send the same details by email instead';
           status.appendChild(a);
         });

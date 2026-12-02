@@ -15,7 +15,8 @@ There is nothing to compile or build.
 | `experience.html` | Every role in full |
 | `projects.html` | Work: all projects, with filters. The gearbox card at the top holds a live 3D SolidWorks model (`cad-viewer.js`) |
 | `life.html` | Running (Strava), hobbies, travel map, volunteering |
-| `resume.html` | Skills, education, awards, coursework, and the resume request form |
+| `resume.html` | Education, awards, skills and the resume request form |
+| `coursework.html` | Courses by minor and the full plan term by term |
 | `classic.html` | Old one-page portfolio address: forwards to the page that now holds each section |
 | `laptop.html` | 3D office, linked from the side tab and footer (the projects page runs on the laptop screen) |
 | `robot-sim.html` | Interactive robotic arm simulator and build notes |

@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
 <script src="site-prefs.js"></script>
 <script src="live-weather.js"></script>
-<script src="site.js?v=10" defer></script>
+<script src="site.js?v=11" defer></script>
 <script>
   /* the cover fills while the page and the 3D turbine load; a reload always starts at the top */
   window.__story = { has3d: false, buildProgress: 0 };
@@ -33,7 +33,7 @@
   The wind cover (shared with story.html) opens onto the build: one 3D wind turbine (turbine.js)
   on a plain studio floor, put up part by part as you scroll (foundation, tower, drivetrain,
   nacelle, hub, blades), with the steps listed across the top and the text down the left. Detail lives on
-  projects.html, experience.html, life.html and resume.html. Header and footer: tools/shell.mjs.
+  projects.html, experience.html, life.html, resume.html and coursework.html. Header and footer: tools/shell.mjs.
 -->
 <style>
   /* ── cover: the name in a wind tunnel ──────────────────── */
@@ -228,6 +228,7 @@
     <li><a href="experience.html">Experience</a></li>
     <li><a href="life.html">Life</a></li>
     <li><a href="resume.html">Resume</a></li>
+    <li><a href="coursework.html">Coursework</a></li>
   </ul></nav>
   <div class="bar-tools">
     <div class="bar-social">
@@ -264,7 +265,7 @@
 
   <section class="blk-sec intro" aria-label="Introduction">
     <div class="blk wide">
-      <h1 class="statement">I love designing things that move, from wind turbines and robots to the business that gets them built.</h1>
+      <h1 class="statement">I design things that move, from wind turbines and robots to the business that gets them built.</h1>
       <p class="intro-sub">Mechanical Engineering student at the University of Toronto, with minors in robotics, engineering business and advanced manufacturing.</p>
       <p class="avail"><i aria-hidden="true"></i><span>Available for an internship or co-op from May to August 2027, and for a 12 to 16 month Professional Experience Year from May 2028.</span></p>
       <div class="btn-row">
@@ -342,7 +343,7 @@
       <ol class="xp">
         <li><span class="when">August 2026 to present</span><b>Associate Consultant</b> <span class="org">University of Toronto Consulting Association</span><p>Market and competitor research behind a client's strategy.</p></li>
         <li><span class="when">May 2026 to present</span><b>Vice President of Competitions</b> <span class="org">Ontario Engineering Competition 2028</span><p>Planning nine competitions for 350+ students from 19 Ontario universities.</p></li>
-        <li><span class="when">June 2022 to May 2025</span><b>Founder and Owner</b> <span class="org">SnowScape Landscaping, Calgary</span><p>Started at fourteen and grew it to 100+ clients and a crew of ten.</p></li>
+        <li><span class="when">June 2022 to May 2025</span><b>Founder and Owner</b> <span class="org">SnowScape Landscaping, Calgary</span><p>Grew the business to 100+ clients and a crew of 10+ over three years.</p></li>
       </ol>
       <p class="more"><a href="experience.html">Every role in full</a></p>
     </div>
@@ -353,7 +354,7 @@
       <img src="about.webp" width="1600" height="1600" alt="Chenyu Li" loading="lazy" decoding="async" />
       <div>
         <h2>About</h2>
-        <p>I grew up in Calgary, skiing in Banff and playing hockey, and started my first business at fourteen. Now I study Mechanical Engineering at the University of Toronto and spend most of my time between design teams, consulting work and research.</p>
+        <p>I grew up in Calgary, where I skied in Banff, played hockey and started my first business at fourteen. I now study Mechanical Engineering at the University of Toronto and divide my time between design teams, consulting and research.</p>
         <p>Outside of class I run along the waterfront (<span id="run-line" data-no-i18n>this year's figures load from Strava</span>), play intramural hockey and travel to see how other cities are built.</p>
         <div class="frames two about-pics" data-images='["hockey/intramural-shot.webp","hockey/intramural-team.webp","utwind/alumni-fest-2026.webp"]'>
           <figure class="frame"><img src="hockey/intramural-shot-1200.webp" srcset="hockey/intramural-shot-600.webp 600w, hockey/intramural-shot-1200.webp 1200w, hockey/intramural-shot.webp 2400w" sizes="(max-width: 560px) 46vw, (max-width: 900px) 40vw, 230px" width="1200" height="800" alt="Taking a shot in an engineering intramural hockey game" loading="lazy" decoding="async" /></figure>
@@ -367,7 +368,7 @@
   <section class="blk-sec" id="contact">
     <div class="blk">
       <h2>Get in touch</h2>
-      <p>I'm looking for an internship or co-op from May to August 2027, and a 12 to 16 month Professional Experience Year starting in May 2028. I'm always happy to talk about engineering, design teams or research.</p>
+      <p>I welcome conversations about engineering roles, design teams and research. Email is the best way to reach me.</p>
       <div class="btn-row">
         <a class="btn primary" href="resume.html#request">Request my resume</a>
         <a href="mailto:info.chenyuli@gmail.com">info.chenyuli@gmail.com</a>
@@ -380,9 +381,9 @@
 <!-- shell:footer -->
 <footer class="site-foot"><div class="wrap">
   <div class="foot-main">
-    <h2>Say hello</h2>
+    <h2>Contact</h2>
     <a class="foot-mail" href="mailto:info.chenyuli@gmail.com">info.chenyuli@gmail.com</a>
-    <p>I'm looking for an internship or co-op from May to August 2027, and a 12 to 16 month Professional Experience Year starting in May 2028. <a href="resume.html#request">Request my resume</a></p>
+    <p>Seeking an internship or co-op for May to August 2027 and a 12 to 16 month Professional Experience Year from May 2028. <a href="resume.html#request">Request my resume</a></p>
   </div>
   <div class="foot-cols">
     <ul>
@@ -391,6 +392,7 @@
       <li><a href="experience.html">Experience</a></li>
       <li><a href="life.html">Life</a></li>
       <li><a href="resume.html">Resume</a></li>
+      <li><a href="coursework.html">Coursework</a></li>
     </ul>
     <ul>
       <li><a href="https://linkedin.com/in/li-chenyu" target="_blank" rel="noopener">LinkedIn</a></li>

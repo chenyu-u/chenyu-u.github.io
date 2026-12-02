@@ -14,6 +14,7 @@ const PAGES = [
   ['experience', 'experience.html', 'Experience'],
   ['life', 'life.html', 'Life'],
   ['resume', 'resume.html', 'Resume'],
+  ['coursework', 'coursework.html', 'Coursework'],
 ];
 const ICON = {
   mail: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6.5 9 6.5 9-6.5"/></svg>',
@@ -43,9 +44,9 @@ ${PAGES.map(([id, href, label]) => `    <li><a href="${href}"${id === page ? ' a
 
 const footer = (variant) => `<footer class="site-foot${variant ? ' ' + variant + '-foot' : ''}"><div class="wrap">
   <div class="foot-main">
-    <h2>Say hello</h2>
+    <h2>Contact</h2>
     <a class="foot-mail" href="mailto:info.chenyuli@gmail.com">info.chenyuli@gmail.com</a>
-    <p>I'm looking for an internship or co-op from May to August 2027, and a 12 to 16 month Professional Experience Year starting in May 2028. <a href="resume.html#request">Request my resume</a></p>
+    <p>Seeking an internship or co-op for May to August 2027 and a 12 to 16 month Professional Experience Year from May 2028. <a href="resume.html#request">Request my resume</a></p>
   </div>
   <div class="foot-cols">
     <ul>
