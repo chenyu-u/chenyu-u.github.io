@@ -30,6 +30,24 @@
      overwritten. Add  data-no-i18n  to any element that must never
      be translated.
 ═══════════════════════════════════════════════════════════════════ */
+
+/* A reload (F5, Ctrl+R, the browser's reload button) on any page sends the
+   visitor back to the loading cover on the home page, to enter the site again
+   the way they did on their first visit. index.html and story.html show their
+   own cover on a reload, and a page shown inside the 3D office's laptop
+   screen (an iframe) is left alone. */
+(function () {
+  try {
+    if (window.top !== window) return;
+    if (/(^|\/)(index|story)\.html$|\/$/.test(location.pathname)) return;
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    var reloaded = nav ? nav.type === 'reload' : (performance.navigation && performance.navigation.type === 1);
+    if (!reloaded) return;
+    try { sessionStorage.setItem('cl-reload', '1'); } catch (e) {}   // tells the home page to show its cover
+    location.replace(location.pathname.replace(/[^\/]*$/, '') + 'index.html');
+  } catch (e) {}
+})();
+
 (function () {
   'use strict';
 

@@ -7,15 +7,15 @@
 <title>Projects · Chenyu Li</title>
 <meta name="description" content="Projects by Chenyu Li: wind turbine, ski-assist device, robotic arm simulation, an interchangeable-ratio gearbox in 3D, Fitbit survey app, product redesigns and more." />
 <link rel="preload" href="fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="site.css?v=11" />
+<link rel="stylesheet" href="site.css?v=12" />
 <link rel="stylesheet" href="shell.css?v=8" />
 <link rel="stylesheet" href="site-prefs.css" />
-<script src="site-prefs.js"></script>
+<script src="site-prefs.js?v=2"></script>
 <script src="site.js?v=11" defer></script>
 <script type="importmap">
 { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
 </script>
-<script type="module" src="cad-viewer.js?v=1"></script>
+<script type="module" src="cad-viewer.js?v=2"></script>
 </head>
 <body data-page="projects">
 <!-- shell:header -->
@@ -57,13 +57,13 @@
     </div>
     <div class="proj-grid">
       <div class="proj-card cad-card" data-cat="mechanical" id="gearbox">
-        <div class="cad" data-cad data-variants='[{"label":"6:1","src":"models/gearbox/gearbox-a-6-1.glb"},{"label":"8:1","src":"models/gearbox/gearbox-b-8-1.glb"},{"label":"12:1","src":"models/gearbox/gearbox-c-12-1.glb"}]' data-gears='["^GB-21","^GB-10","^GB-11"]' data-parts="#gearbox-parts" data-speeds="#gearbox-speeds"></div>
+        <div class="cad" data-cad data-variants='[{"label":"6:1","src":"models/gearbox/gearbox-a-6-1.glb"},{"label":"8:1","src":"models/gearbox/gearbox-b-8-1.glb"},{"label":"12:1","src":"models/gearbox/gearbox-c-12-1.glb"}]' data-gears='["^GB-21","^GB-10","^GB-11"]' data-parts="#gearbox-parts" data-speeds="#gearbox-speeds" data-labels='{"GB-01": ["Left lower housing plate", "Side plate of the fixed housing, 8 mm thick."], "GB-02": ["Right lower housing plate", "Side plate of the fixed housing, 8 mm thick."], "GB-03": ["Left cassette block", "Side block of the removable gear cassette, which holds the input and compound shafts."], "GB-04": ["Right cassette block", "Side block of the removable gear cassette, which holds the input and compound shafts."], "GB-05": ["Tie rod spacer tube, 134 mm", "Sets the spacing between the side plates around each tie rod."], "GB-06": ["Shaft spacer, 52 mm", "Holds the compound gear in position along its shaft."], "GB-08": ["Upper gear guard", "Cover over the gear train. Hide it with the Covers button."], "GB-09": ["Lower guard plate", "Base plate under the gear train, 2 mm thick."], "GB-10": ["Compound gear, {0} and {1} teeth", "Driven by the input pinion. Its 16-tooth side drives the output gear."], "GB-11": ["Output gear, 64 teeth", "Meshes with the 16-tooth side of the compound gear for a fixed 4:1 second stage."], "GB-12": ["Input knob", "Turns the input shaft by hand."], "GB-21": ["Input pinion, {0} teeth", "First-stage drive gear on the input shaft. Its tooth count sets the ratio."], "GB-23": ["Compound shaft (S2), 148 mm", "Carries the compound gear between the input and output stages."], "GB-24": ["Output axle (S3), 180 mm", "Carries the 64-tooth output gear."], "GB-25": ["Output axle collar", "Locates the output axle along its length, locked with a set screw."], "GB-26": ["Input shaft (S1), 172 mm", "Connects the input knob to the input pinion."], "GB-27": ["M4 threaded tie rod, 148 mm", "Clamps the housing plates together through the spacer tubes."], "GB-28": ["M4 hex nut", "Tightens the ends of the tie rods."], "GB-30": ["M3 threaded insert", "Provides M3 threads for the socket head cap screws."], "GB-31": ["M3 × 10 mm socket head cap screw", "Fastens housing parts into the M3 inserts."], "GB-32": ["M3 × 6 mm set screw", "Locks gears and collars to their shafts."], "GB-33": ["M4 threaded insert", "Provides M4 threads in the housing."], "GB-34": ["O-ring, 8 mm × 1.5 mm", "Retains parts along the input shaft."], "GB-36": ["Bushing, 22 × 8 × 7 mm", "22 mm outside diameter, 8 mm bore, 7 mm long. Supports a shaft where it passes through the housing."], "GB-37": ["Bushing, 16 × 8 × 5 mm", "16 mm outside diameter, 8 mm bore, 5 mm long. Supports a shaft in the cassette blocks."]}'></div>
         <div class="proj-body">
           <div class="proj-top"><span class="badge b-act">MIE243 Mechanical Engineering Design, 2026</span></div>
           <h3>Interchangeable-Ratio Gearbox</h3>
           <p>A two-stage spur gearbox I designed in <strong>SolidWorks</strong> with three gear ratios: <strong>6:1</strong>, <strong>8:1</strong> and <strong>12:1</strong>. The ratio is set by a swappable gear cassette. Only two parts change between versions, the input pinion and the large gear of the compound pair, while the housing, shafts, 64-tooth output gear, bushings and fasteners stay the same.</p>
           <p>Every gear has a <strong>1 mm module</strong>, so each cassette pair (24 and 36, 20 and 40, or 15 and 45 teeth) meets at the same <strong>30 mm centre distance</strong> and fits the same housing. The second stage is a fixed 16 to 64 tooth reduction of 4:1.</p>
-          <p>The model on this card is the full SolidWorks assembly. Pick a ratio, press Run to watch each shaft turn at its true speed, pull the assembly apart with Explode, or click any part to see its name.</p>
+          <p>The model on this card is the full SolidWorks assembly. Pick a ratio, press Run to watch each shaft turn at its true speed, pull the assembly apart with Explode (the gears stop while it is apart), or click any part to see what it is and what it does.</p>
           <dl class="cad-speeds" id="gearbox-speeds"></dl>
           <details class="cad-parts"><summary>Parts list</summary><div id="gearbox-parts"></div></details>
           <div class="proj-tags"><span class="ptag">SolidWorks</span><span class="ptag">Gear Train Design</span><span class="ptag">Spur Gears</span><span class="ptag">Modular Design</span><span class="ptag">Design for Assembly</span><span class="ptag">Computer-Aided Design</span></div>

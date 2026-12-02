@@ -32,11 +32,11 @@ There is nothing to compile or build.
 | `world-worker.js` | Runs `world-terrain.js` on a second thread so loading never stalls the page |
 | `live-weather.js` | Current wind and weather in Toronto (Open-Meteo), shown on the cover and in the world |
 | `sound.js` | Soundtrack for the home page (files in `audio/`) |
-| `site-prefs.js`, `site-prefs.css` | Theme and language menus on every page, the fonts, and the translations loader |
+| `site-prefs.js`, `site-prefs.css` | Theme and language menus on every page, the fonts, the translations loader, and the rule that a reload on any page goes back to the home cover |
 | `site.css`, `site.js` | Look and behaviour of the experience, projects, life and resume pages (photo viewer, filters, running log, request form) |
 | `shell.css` | The header, footer and office tab every page shares |
 | `travel-map.js` | The travel map on the life page |
-| `cad-viewer.js` | 3D viewer for SolidWorks assemblies: ratio buttons, Run (gears turn at their true speeds), Explode, Covers, parts list, click a part to name it |
+| `cad-viewer.js` | 3D viewer for SolidWorks assemblies: ratio buttons, Run (gears turn at their true speeds), Explode (gears stop while apart), Covers, parts list with a plain name and role for each part, click a part to see what it is |
 | `project.css` | Layout of the project write-ups (colours come from the shared tokens) |
 
 ## Folders

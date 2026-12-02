@@ -19,6 +19,10 @@
                   turns with it. With no gears there is no Run button.
    data-covers    optional pattern for parts the Covers button hides
                   (default "Guard").
+   data-labels    optional. Plain names and a one-line role for each part
+                  number, e.g. {"GB-21":["Input pinion, {0} teeth","…"]}.
+                  A letter after the number (GB-21A) is ignored, and {0},
+                  {1} are filled with the tooth counts from the part name.
 
    Every SolidWorks part keeps its name, so the parts list, hover labels
    and click-to-highlight work for any assembly. */
@@ -39,7 +43,7 @@ function splitLabel(key) {
   return m ? [m[1], m[2].replace(/_/g, ' ')] : ['', key.replace(/_/g, ' ')];
 }
 function niceGroup(name) {
-  if (!name) return 'Top-level parts';
+  if (!name) return 'Cover';
   if (/cassette/i.test(name)) return 'Gear cassette';
   if (/housing/i.test(name)) return 'Housing';
   return name.replace(/^[A-Z]{1,4}-[A-Z]{1,3}[-_]?/, '').replace(/_/g, ' ') || name;
@@ -91,6 +95,7 @@ class CadViewer {
     this.variants = JSON.parse(root.dataset.variants || '[]');
     this.gearPats = JSON.parse(root.dataset.gears || '[]').map(p => new RegExp(p));
     this.coverRe = new RegExp(root.dataset.covers || 'Guard', 'i');
+    this.labels = JSON.parse(root.dataset.labels || '{}');
     this.listEl = root.dataset.parts ? document.querySelector(root.dataset.parts) : null;
     this.speedsEl = root.dataset.speeds ? document.querySelector(root.dataset.speeds) : null;
     this.cache = new Map();
@@ -111,7 +116,7 @@ class CadViewer {
     this.tip = el('div', { class: 'cad-tip', 'aria-hidden': 'true' });
     this.sel = el('p', { class: 'cad-sel', 'aria-live': 'polite' });
     this.tip.hidden = true; this.sel.hidden = true;
-    this.hint = el('p', { class: 'cad-hint' }, 'Drag to rotate, scroll or pinch to zoom, right-drag to pan. Click a part to name it.');
+    this.hint = el('p', { class: 'cad-hint' }, 'Drag to rotate, scroll or pinch to zoom, right-drag to pan. Click a part to see what it is.');
     this.stage.append(this.loading, this.tip, this.sel);
 
     const bar = el('div', { class: 'cad-bar' });
@@ -133,7 +138,7 @@ class CadViewer {
     this.coverBtn.addEventListener('click', () => this.setCovers(!this.coversOn, true));
     const ex = el('label', { class: 'cad-range' }, '<span>Explode</span>');
     this.exInput = el('input', { type: 'range', min: '0', max: '100', step: '1', value: '0', 'aria-label': 'Exploded view' });
-    this.exInput.addEventListener('input', () => { this.explodeTarget = this.exInput.value / 100; this.dirty = true; });
+    this.exInput.addEventListener('input', () => this.setExplode(this.exInput.value / 100));
     ex.append(this.exInput);
     const reset = el('button', { type: 'button', class: 'cad-btn cad-icon', 'aria-label': 'Reset view', title: 'Reset view' }, '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>');
     reset.addEventListener('click', () => this.frame(true));
@@ -144,7 +149,7 @@ class CadViewer {
       this.gate = el('button', { type: 'button', class: 'cad-gate' }, '<span>Tap to explore in 3D</span>');
       this.gate.addEventListener('click', () => { this.controls.enabled = true; this.gate.remove(); });
       this.stage.append(this.gate);
-      this.hint.textContent = 'Drag to rotate, pinch to zoom, two-finger drag to pan. Tap a part to name it.';
+      this.hint.textContent = 'Drag to rotate, pinch to zoom, two-finger drag to pan. Tap a part to see what it is.';
     }
   }
 
@@ -304,7 +309,22 @@ class CadViewer {
     this.controls.update(); this.dirty = true;
   }
 
+  // part number, plain name and role for a part key, from data-labels when given
+  describe(key) {
+    const [num, raw] = splitLabel(key), L = this.labels[num.replace(/[A-Z]$/, '')];
+    if (!L) return { num, name: raw, note: '' };
+    const t = teeth(key);
+    return { num, name: L[0].replace(/\{(\d)\}/g, (m, i) => t[i] != null ? t[i] : m), note: L[1] || '' };
+  }
+
+  setExplode(v) {
+    this.explodeTarget = v; this.exInput.value = String(Math.round(v * 100));
+    if (v > 0 && this.running) this.setRunning(false);   // gears only turn while the assembly is together
+    this.dirty = true;
+  }
+
   setRunning(on) {
+    if (on && this.explodeTarget > 0) this.setExplode(0);  // Run puts the assembly back together first
     this.running = on;
     this.runBtn?.setAttribute('aria-pressed', String(on));
     if (this.runBtn) this.runBtn.querySelector('span').textContent = on ? 'Pause' : 'Run';
@@ -325,9 +345,9 @@ class CadViewer {
     this.applySelection();
     if (this.listEl) this.listEl.querySelectorAll('[data-key]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.key === this.selected)));
     if (this.selected) {
-      const [num, name] = splitLabel(this.selected);
+      const d = this.describe(this.selected);
       const e = this.model.keys.find(k => k.key === this.selected);
-      this.sel.innerHTML = (num ? '<b>' + num + '</b> ' : '') + name + (e && e.n > 1 ? ' <span>× ' + e.n + '</span>' : '');
+      this.sel.innerHTML = (d.num ? '<b>' + d.num + '</b> ' : '') + d.name + (e && e.n > 1 ? ' <span>× ' + e.n + '</span>' : '') + (d.note ? '<small>' + d.note + '</small>' : '');
       this.sel.hidden = false;
     } else this.sel.hidden = true;
     this.dirty = true;
@@ -351,17 +371,17 @@ class CadViewer {
     if (!this.listEl || !this.model) return;
     const groups = new Map();
     for (const k of this.model.keys) { const g = niceGroup(k.sub); (groups.get(g) || groups.set(g, []).get(g)).push(k); }
-    const order = ['Gear cassette', 'Housing', 'Top-level parts'];
+    const order = ['Gear cassette', 'Housing', 'Cover'];
     const sorted = [...groups.entries()].sort((a, b) => (order.indexOf(a[0]) + 99 * (order.indexOf(a[0]) < 0)) - (order.indexOf(b[0]) + 99 * (order.indexOf(b[0]) < 0)));
     const total = this.model.parts.length;
-    let html = '<p class="cad-count">' + total + ' parts, ' + this.model.keys.length + ' different part files. Click one to find it in the model.</p>';
+    let html = '<p class="cad-count">' + total + ' parts from ' + this.model.keys.length + ' part files. Select a part to highlight it in the model.</p>';
     for (const [g, ks] of sorted) {
       ks.sort((a, b) => a.key.localeCompare(b.key, 'en', { numeric: true }));
       html += '<p class="cad-group">' + g + '</p><ul>';
       for (const k of ks) {
-        const [num, name] = splitLabel(k.key);
+        const d = this.describe(k.key);
         const swap = this.gearPats.slice(0, 2).some(re => re.test(k.key)) && this.variants.length > 1;
-        html += '<li><button type="button" data-key="' + k.key + '" aria-pressed="' + (k.key === this.selected) + '"><span class="cad-pn">' + num + '</span><span class="cad-pname">' + name + (swap ? ' <em>changes with ratio</em>' : '') + '</span><span class="cad-qty">' + (k.n > 1 ? '× ' + k.n : '') + '</span></button></li>';
+        html += '<li><button type="button" data-key="' + k.key + '" aria-pressed="' + (k.key === this.selected) + '"><span class="cad-pn">' + d.num + '</span><span class="cad-pname">' + d.name + (swap ? ' <em>changes with ratio</em>' : '') + (d.note ? '<small>' + d.note + '</small>' : '') + '</span><span class="cad-qty">' + (k.n > 1 ? '× ' + k.n : '') + '</span></button></li>';
       }
       html += '</ul>';
     }
@@ -407,8 +427,8 @@ class CadViewer {
       raf = requestAnimationFrame(() => {
         raf = 0; const p = pick(last);
         if (!p) { this.tip.hidden = true; c.style.cursor = ''; return; }
-        const [num, name] = splitLabel(p.key);
-        this.tip.textContent = (num ? num + '  ' : '') + name; this.tip.hidden = false;
+        const d = this.describe(p.key);
+        this.tip.textContent = (d.num ? d.num + '  ' : '') + d.name; this.tip.hidden = false;
         const r = this.stage.getBoundingClientRect();
         this.tip.style.transform = 'translate(' + (last.clientX - r.left + 14) + 'px,' + (last.clientY - r.top + 14) + 'px)';
         c.style.cursor = 'pointer';
@@ -426,7 +446,7 @@ class CadViewer {
       const dt = Math.min(this.clock.getDelta(), 0.05);
       if (this.controls.update()) this.dirty = true;
       if (Math.abs(this.explodeTarget - this.explode) > 1e-4) { this.explode += (this.explodeTarget - this.explode) * Math.min(1, dt * 10); this.dirty = true; }
-      if (this.running) { this.angle += dt * INPUT_RPM / 60 * Math.PI * 2; this.dirty = true; }
+      if (this.running && this.explode < 0.005) { this.angle += dt * INPUT_RPM / 60 * Math.PI * 2; this.dirty = true; }
       if (this.dirty && this.model) { this.pose(); this.renderer.render(this.scene, this.camera); this.dirty = false; }
     };
     loop();
