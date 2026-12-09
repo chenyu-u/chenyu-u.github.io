@@ -912,7 +912,24 @@ window.CL_I18N.zh = {
  "Lunch Run": "午间跑",
  "No recent activities. Go for a run! 🏃": "暂无最近活动。去跑一圈吧！🏃",
  "Connect Strava to see activities. See setup guide.": "连接 Strava 以查看活动。请参阅设置指南。",
- "__re": [["^PHASE (\\w+) · (v[\\d.]+)$", "阶段 {{$1}} · $2"], ["^◆ TOO CLOSE TO (P\\d+) — NEED (\\d+) mm$", "◆ 距离 $1 太近 — 至少需要 $2 mm"], ["^◆ EXPORTED (\\d+) STEPS$", "◆ 已导出 $1 个步骤"], ["^(\\d+) steps$", "$1 步"]],
+ "__re": [
+  [
+   "^PHASE (\\w+) · (v[\\d.]+)$",
+   "阶段 {{$1}} · $2"
+  ],
+  [
+   "^◆ TOO CLOSE TO (P\\d+) — NEED (\\d+) mm$",
+   "◆ 距离 $1 太近 — 至少需要 $2 mm"
+  ],
+  [
+   "^◆ EXPORTED (\\d+) STEPS$",
+   "◆ 已导出 $1 个步骤"
+  ],
+  [
+   "^(\\d+) steps$",
+   "$1 步"
+  ]
+ ],
  "Chenyu<br><em>Li</em>": "<em>李</em>辰宇",
  "Chenyu Li": "李辰宇",
  "Robotic Arm Simulator · Chenyu Li": "机械臂仿真器 · 李辰宇",

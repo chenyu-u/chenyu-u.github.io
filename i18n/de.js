@@ -912,7 +912,24 @@ window.CL_I18N.de = {
  "Lunch Run": "Mittagslauf",
  "No recent activities. Go for a run! 🏃": "Keine aktuellen Aktivitäten. Zeit für einen Lauf! 🏃",
  "Connect Strava to see activities. See setup guide.": "Strava verbinden, um Aktivitäten zu sehen. Siehe Einrichtungsanleitung.",
- "__re": [["^PHASE (\\w+) · (v[\\d.]+)$", "PHASE {{$1}} · $2"], ["^◆ TOO CLOSE TO (P\\d+) — NEED (\\d+) mm$", "◆ ZU NAH AN $1 — MINDESTENS $2 mm"], ["^◆ EXPORTED (\\d+) STEPS$", "◆ $1 SCHRITTE EXPORTIERT"], ["^(\\d+) steps$", "$1 Schritte"]],
+ "__re": [
+  [
+   "^PHASE (\\w+) · (v[\\d.]+)$",
+   "PHASE {{$1}} · $2"
+  ],
+  [
+   "^◆ TOO CLOSE TO (P\\d+) — NEED (\\d+) mm$",
+   "◆ ZU NAH AN $1 — MINDESTENS $2 mm"
+  ],
+  [
+   "^◆ EXPORTED (\\d+) STEPS$",
+   "◆ $1 SCHRITTE EXPORTIERT"
+  ],
+  [
+   "^(\\d+) steps$",
+   "$1 Schritte"
+  ]
+ ],
  "Chenyu<br><em>Li</em>": "Chenyu<br><em>Li</em>",
  "Robotic Arm Simulator · Chenyu Li": "Roboterarm-Simulator · Chenyu Li",
  "Robotic Arm Simulator": "Roboterarm-Simulator",
