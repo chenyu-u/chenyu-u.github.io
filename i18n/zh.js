@@ -2466,5 +2466,20 @@ window.CL_I18N.zh = {
  "2026, wind tunnel": "2026年，风洞",
  "Wind turbine design team members holding the turbine's drivetrain and blades on front campus, with the President of the University of Toronto, the Dean of Engineering and students from other design teams, in front of Convocation Hall and the Toronto skyline": "风力涡轮机设计团队成员在 Front Campus 草坪上手持涡轮机的传动系统和叶片，与多伦多大学校长、工程学院院长及其他设计团队的学生合影，背景是 Convocation Hall（大礼堂）和多伦多天际线",
  "The cover and new pitch system": "外罩和新的变桨系统",
- "The rotor frame": "转子框架"
+ "The rotor frame": "转子框架",
+ "Mechanical Engineering at the University of Toronto. I design things that move, from wind turbines and robots to the business that gets them built.": "多伦多大学（多伦多大学）机械工程专业。我设计各种会运动的东西，从风力涡轮机和机器人，到负责将其制造出来的企业。",
+ "University of Toronto Wind Turbine Design Team, 150+ members": "多伦多大学（多伦多大学）风力涡轮机设计团队，成员逾150人",
+ "Delft, 2026": "代尔夫特，2026年",
+ "Our turbine in the wind tunnel at the International Small Wind Turbine Contest": "我们在国际小型风力涡轮机大赛风洞中的涡轮机",
+ "Junior Design winner": "青年设计奖得主",
+ "University of Toronto Engineering Kompetitions, 2026": "多伦多大学（多伦多大学）工程竞赛，2026年",
+ "<i aria-hidden=\"true\"></i>Open to an internship or co-op from May to August 2027": "<i aria-hidden=\"true\"></i>欢迎申请2027年5月至8月的实习或合作教育项目",
+ "A six-foot turbine taken from computer-aided design and structural analysis through machining and assembly. I prototyped the actuator and shaft-braking subsystems, and in the wind tunnel it started delivering power at 4 m/s. You can see it running in the Delft chapter below.": "一台六英尺长的涡轮机，从计算机辅助设计和结构分析，到机械加工和组装，全程由我独立完成。我制作了执行器和轴制动子系统的原型，在风洞中，该涡轮机在风速达到4米/秒时开始输出功率。你可以在下方的代尔夫特章节中看到它的运行情况。",
+ "The turbine in the wind tunnel": "风洞中的涡轮机",
+ "In the tunnel": "在隧道里",
+ "Our turbine in the open-jet wind tunnel at Delft University of Technology. It started delivering power at 4 m/s.": "我们位于代尔夫特理工大学开放式喷射风洞中的涡轮机。它在风速达到4米/秒时开始输出功率。",
+ "The rotor": "转子",
+ "Three straight blades on banded arms. Here it turns with Toronto's wind right now.": "带状臂上三片直刀片。此刻，它正随着多伦多的风向转动。",
+ "The hub": "枢纽",
+ "Under the blue drum sit the generator, belt drive and brake disc. I prototyped the actuator and shaft-braking subsystems.": "蓝色鼓形部件下方安装着发电机、皮带传动装置和制动盘。我制作了执行器和轴制动子系统的原型。"
 };

@@ -2461,5 +2461,20 @@ window.CL_I18N.de = {
  "2026, wind tunnel": "2026, Windkanal",
  "Wind turbine design team members holding the turbine's drivetrain and blades on front campus, with the President of the University of Toronto, the Dean of Engineering and students from other design teams, in front of Convocation Hall and the Toronto skyline": "Mitglieder des Windkraftanlagen-Konstruktionsteams halten Antriebsstrang und Rotorblätter der Anlage auf dem Front Campus, zusammen mit dem Präsidenten der University of Toronto, dem Dekan der Ingenieurwissenschaften und Studierenden anderer Konstruktionsteams, vor der Convocation Hall und der Skyline von Toronto",
  "The cover and new pitch system": "Die Abdeckung und die neue Blattverstellung",
- "The rotor frame": "Der Rotorrahmen"
+ "The rotor frame": "Der Rotorrahmen",
+ "Mechanical Engineering at the University of Toronto. I design things that move, from wind turbines and robots to the business that gets them built.": "Maschinenbau an der University of Toronto. Ich entwickle Dinge, die sich bewegen – von Windkraftanlagen und Robotern bis hin zu dem Unternehmen, das diese herstellt.",
+ "University of Toronto Wind Turbine Design Team, 150+ members": "Team für Windkraftanlagenkonstruktion der University of Toronto, über 150 Mitglieder",
+ "Delft, 2026": "Delft, 2026",
+ "Our turbine in the wind tunnel at the International Small Wind Turbine Contest": "Unsere Turbine im Windkanal beim Internationalen Kleinwindkraftanlagen-Wettbewerb",
+ "Junior Design winner": "Gewinner des Junior-Design-Wettbewerbs",
+ "University of Toronto Engineering Kompetitions, 2026": "Ingenieurwettbewerbe der University of Toronto, 2026",
+ "<i aria-hidden=\"true\"></i>Open to an internship or co-op from May to August 2027": "<i aria-hidden=\"true\"></i>Ich bin an einem Praktikum oder einem dualen Studienplatz von Mai bis August 2027 interessiert",
+ "A six-foot turbine taken from computer-aided design and structural analysis through machining and assembly. I prototyped the actuator and shaft-braking subsystems, and in the wind tunnel it started delivering power at 4 m/s. You can see it running in the Delft chapter below.": "Eine sechs Fuß große Turbine, deren Entwicklung von der computergestützten Konstruktion und Strukturanalyse bis hin zur Bearbeitung und Montage reichte. Ich habe die Teilsysteme „Stellantrieb“ und „Wellenbremse“ als Prototypen entwickelt, und im Windkanal begann sie bereits bei 4 m/s Leistung zu liefern. Im folgenden Abschnitt über Delft können Sie sie in Betrieb sehen.",
+ "The turbine in the wind tunnel": "Die Turbine im Windkanal",
+ "In the tunnel": "Im Tunnel",
+ "Our turbine in the open-jet wind tunnel at Delft University of Technology. It started delivering power at 4 m/s.": "Unsere Turbine im Open-Jet-Windkanal der Technischen Universität Delft. Sie begann bereits bei 4 m/s Strom zu liefern.",
+ "The rotor": "Der Rotor",
+ "Three straight blades on banded arms. Here it turns with Toronto's wind right now.": "Drei gerade Flügel an gebänderten Armen. Hier dreht es sich gerade mit dem aktuellen Wind in Toronto.",
+ "The hub": "Die Drehscheibe",
+ "Under the blue drum sit the generator, belt drive and brake disc. I prototyped the actuator and shaft-braking subsystems.": "Unter der blauen Trommel befinden sich der Generator, der Riemenantrieb und die Bremsscheibe. Ich habe die Teilsysteme „Stellantrieb“ und „Wellenbremse“ als Prototypen entwickelt."
 };
