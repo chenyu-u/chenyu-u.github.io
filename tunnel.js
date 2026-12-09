@@ -1,17 +1,18 @@
 /* ═══════════════════════════════════════════════════════════════════
-   vawt.js · the 3D scene behind the home page (index.html)
+   tunnel.js · the Delft chapter of the home page: the University of Toronto Wind Turbine Design
+   Team's 2026 vertical-axis turbine running in the open-jet wind tunnel at Delft.
 
-   The University of Toronto Wind Turbine Design Team's vertical-axis turbine, modelled at real
-   scale (metres) from photos of the 2026 turbine at Delft: a square-tube steel stand, a white mast,
-   the blue-taped drivetrain drum (steel and acetal plates on aluminium extrusions, generator,
-   belt drive, brake disc), a white centre column with three levels of banded arms, and three
-   straight NACA 0018 blades with navy ends. It stands on a test table in front of an open-jet
-   wind tunnel and is put together by an overhead crane as the visitor scrolls:
-     0 parts on pallets · 1 stand · 2 drivetrain · 3 drum cover with the pitch system · 4 rotor frame · 5 three blades · 6 wind on
-   "New": the 2026 to 2027 active pitch system, a swashplate that tilts each blade through every turn.
+   Modelled at real scale (metres) from the team's photos: a square-tube steel stand, a white mast,
+   the blue-taped drivetrain drum with the active pitch system on its top plate (three actuators,
+   a swashplate, pushrods and control links under the lower arms), a white centre column with three
+   levels of banded arms, and three straight NACA 0018 blades. The hall follows the Delft facility:
+   tiled floor, acoustic panels, linear lights, the blue nozzle. Smoke from a rake traces the flow.
 
-   index.html sets window.__home.s (0…6, the station, fractional while scrolling between them),
-   window.__home.pitch ({ on, amp }) and window.__home.sheet (phone-style layout). x runs downstream.
+   index.html loads this module as the reader nears Delft and drives it through window.__tunnel:
+     op    0…1, how far the tunnel layer has faded in over the landscape (0: nothing is drawn)
+     t     0…n−1, the shot, fractional between the tunnel sections
+     sheet true for phone-style layouts (text along the bottom)
+   x runs downstream.
 ═══════════════════════════════════════════════════════════════════ */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -19,8 +20,7 @@ import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const Hm = window.__home = window.__home || {}, S = window.__story || (window.__story = {});
-Hm.pitch = Hm.pitch || { on: true, amp: 10 };
+const Tn = window.__tunnel = window.__tunnel || { op: 0, t: 0, sheet: false };
 const canvas = document.getElementById('tunnel');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small = Math.min(innerWidth, innerHeight), phone = small < 500 || (small < 820 && matchMedia('(pointer: coarse)').matches);
@@ -35,7 +35,7 @@ const noGov = /[?&]nogov\b/.test(location.search);   // for testing the full pip
 
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
-catch (e) { document.body.classList.add('no3d'); S.has3d = true; throw e; }
+catch (e) { Tn.failed = true; throw e; }
 let DPR_MAX = Math.min(devicePixelRatio || 1, phone ? 2 : lite ? 1.25 : 1.75), dpr = DPR_MAX;
 renderer.setPixelRatio(dpr);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -105,8 +105,10 @@ T.floorN.colorSpace = T.wallN.colorSpace = T.sideN.colorSpace = THREE.NoColorSpa
 const std = o => new THREE.MeshStandardMaterial(o), phys = o => new THREE.MeshPhysicalMaterial(o);
 const paint = (color, extra) => std(Object.assign({ color, map: T.paintC, roughnessMap: T.paintO, metalnessMap: T.paintO, roughness: 1, metalness: 1 }, extra));
 const M = {
-  composite: phys({ color: 0xF2F3F1, roughness: .36, clearcoat: .55, clearcoatRoughness: .22, sheen: .2, sheenColor: 0xffffff }),
-  navy: phys({ color: 0x1B2A55, roughness: .42, clearcoat: .45, clearcoatRoughness: .25 }),
+  composite: phys({ color: 0xF4F5F3, roughness: .32, clearcoat: .5, clearcoatRoughness: .2 }),
+  gel: phys({ color: 0xF7F8F6, roughness: .2, clearcoat: 1, clearcoatRoughness: .05 }),   // the blades: new gelcoat, glossy
+  navy: phys({ color: 0x1A2B5C, roughness: .25, clearcoat: 1, clearcoatRoughness: .06 }),
+  anod: phys({ color: 0x2A2D31, metalness: .8, roughness: .35, clearcoat: .3 }),   // black-anodised pitch hardware
   white: std({ color: 0xEDEDE8, roughness: .5 }),
   alu: phys({ color: 0xC4C9CF, metalness: 1, roughness: .3, anisotropy: lite ? 0 : .6 }),
   aluDark: std({ color: 0x8E959D, metalness: .9, roughness: .38 }),
@@ -143,7 +145,7 @@ const M = {
   orange: std({ color: 0xE0631C, roughness: .6 }),
   shadow: new THREE.MeshBasicMaterial({ map: blobTex, color: 0x000000, transparent: true, opacity: .55, depthWrite: false, fog: false }),
   shadowBox: new THREE.MeshBasicMaterial({ map: boxBlobTex, color: 0x000000, transparent: true, opacity: .6, depthWrite: false, fog: false }),
-  fresh: phys({ color: 0xE3A912, roughness: .32, metalness: .2, clearcoat: .6, emissive: 0x8A5A00, emissiveIntensity: .25 })   // the new pitch parts, in the safety yellow used for "New"
+  decal: new THREE.MeshStandardMaterial({ transparent: true, roughness: .25, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
 };
 
 const mesh = (geo, mat, cast = true, recv = true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = recv; return m; };
@@ -305,9 +307,6 @@ const noz = new THREE.Group(); hall.add(noz);
 /* ══ the turbine ══ heights in metres above the table top */
 const H = { post: .86, mastTop: 1.18, drumTop: 1.36, swash: 1.43, armLo: 1.52, armMid: 1.84, armHi: 2.16, bladeLo: 1.50, bladeHi: 2.18, top: 2.21 };
 const R = .62, CHORD = .10;
-const parts = [];
-const part = (name, g, rotor = false) => { g.userData.name = name; parts.push({ name, g, rotor }); return g; };
-
 // 1 · the stand: a Y of square steel tube on the floor, a centre post with three braces, a white mast
 const stand = new THREE.Group();
 {
@@ -333,8 +332,7 @@ const stand = new THREE.Group();
   const w = new THREE.CatmullRomCurve3([V(.03, H.mastTop - .02, .03), V(.05, H.post + .2, .045), V(.035, .62, .06), V(.02, .53, .07)]);
   stand.add(mesh(new THREE.TubeGeometry(w, 16, .004, 5), M.white));
 }
-part('Stand', bake(stand));
-
+const standG = bake(stand);
 // 2 · drivetrain, as in the photo: steel base plate, generator, acetal plate, extrusions, belt, brake disc, bearing
 const drive = new THREE.Group();
 {
@@ -362,8 +360,7 @@ const drive = new THREE.Group();
   const w = new THREE.CatmullRomCurve3([V(.05, b + .03, .02), V(.085, b + .01, .05), V(.06, b - .06, .05)]);
   drive.add(mesh(new THREE.TubeGeometry(w, 10, .003, 5), M.black));
 }
-part('Drivetrain', bake(drive));
-
+bake(drive);
 // 3 · rotor frame: shaft, the white centre column, aluminium hub plates and nine banded arms
 const frame = new THREE.Group();
 {
@@ -385,27 +382,43 @@ const frame = new THREE.Group();
   }
   frame.add(at(mesh(cyl(.03, .02, .03, 20), M.aluDark), 0, H.top + .01, 0));
 }
-part('Rotor frame', bake(frame), true);
+bake(frame);
 
-// 4 · three blades. holder (azimuth) → pivot (pitch axis at the quarter chord) → blade
+// 4 · three blades, new: gloss-white composite with rounded navy tip caps, aluminium clamps where each arm
+// meets the blade, a pivot at the quarter chord, a pitch horn at the root and the team's name on the outer face
+const decalTex = canvasTex(64, 512, (g, w, h) => {
+  g.clearRect(0, 0, w, h); g.save(); g.translate(w / 2, h / 2); g.rotate(-Math.PI / 2);
+  g.fillStyle = '#1A2B5C'; g.font = '700 40px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('UTWIND', 0, 0);
+  g.fillRect(-150, 26, 300, 4); g.restore();
+});
+M.decal.map = decalTex;
 const blades = [];
 {
-  const span = H.bladeHi - H.bladeLo, tip = .045;
-  const gW = airfoil(CHORD, .18, span - 2 * tip, .002), gN = airfoil(CHORD, .18, tip, .002);
+  const span = H.bladeHi - H.bladeLo, cap = .045, bt = .006, segs = lite ? 28 : 48;
+  const sec = naca(CHORD, .18, segs);
+  const body = new THREE.ExtrudeGeometry(sec, { depth: span - 2 * cap, bevelEnabled: false, curveSegments: 12 }); body.rotateX(-Math.PI / 2);
+  const capG = new THREE.ExtrudeGeometry(sec, { depth: cap - 2 * bt, bevelEnabled: true, bevelThickness: bt, bevelSize: .0035, bevelOffset: -.0004, bevelSegments: lite ? 3 : 5, curveSegments: 12 }); capG.rotateX(-Math.PI / 2);
+  [body, capG].forEach(g => { g.deleteAttribute('normal'); g.computeVertexNormals(); });
+  const clampG = new RoundedBoxGeometry(.004, .034, .058, 2, .0015), boltG = cyl(.0032, .0032, .004, 8).rotateZ(Math.PI / 2);
   for (let i = 0; i < 3; i++) {
     const holder = new THREE.Group(), pivot = new THREE.Group(), blade = new THREE.Group();
-    blade.add(at(mesh(gN, M.navy), 0, H.bladeLo, 0));
-    blade.add(at(mesh(gW, M.composite), 0, H.bladeLo + tip, 0));
-    blade.add(at(mesh(gN, M.navy), 0, H.bladeHi - tip, 0));
-    blade.rotation.y = Math.PI / 2;                       // chord along the direction of travel
-    bake(blade);
-    const horn = at(mesh(box(.012, .008, .05), M.fresh, false), -.012, H.bladeLo + .01, -.03); horn.userData.keep = true; pivot.add(horn);
-    pivot.add(blade); pivot.position.x = R; holder.add(pivot);
+    blade.add(at(mesh(capG, M.navy), 0, H.bladeLo + bt, 0));
+    blade.add(at(mesh(body, M.gel), 0, H.bladeLo + cap, 0));
+    blade.add(at(mesh(capG, M.navy), 0, H.bladeHi - cap + bt, 0));
+    blade.rotation.y = Math.PI / 2;                       // chord along the direction of travel; thickness radial
+    pivot.add(blade);
+    for (const y of [H.armLo, H.armMid, H.armHi]) for (const sx of [-1, 1]) {   // clamp plates on both faces, two bolts each
+      pivot.add(at(mesh(clampG, M.alu), sx * .0112, y, -.004));
+      for (const z of [-.022, .014]) pivot.add(at(mesh(boltG, M.steel, false), sx * .0138, y, z));
+    }
+    const dec = mesh(new THREE.PlaneGeometry(.026, .2).rotateY(Math.PI / 2), M.decal, false, false); at(dec, .0094, H.bladeHi - .2, -.006); pivot.add(dec);
+    const horn = at(mesh(rbox(.02, .006, .034, .002), M.anod, false), -.016, H.bladeLo + .012, -.02); horn.userData.keep = true; pivot.add(horn);
+    bake(pivot);
+    pivot.position.x = R; holder.add(pivot);
     holder.rotation.y = -TAU * i / 3; holder.userData.pivot = pivot; holder.userData.horn = horn;
-    blades.push(part('Blade ' + (i + 1), holder, true));
+    blades.push(holder);
   }
 }
-
 // 5 · the blue-taped drum over the drivetrain
 const cover = new THREE.Group();
 {
@@ -413,9 +426,9 @@ const cover = new THREE.Group();
   at(c, 0, (H.mastTop + H.drumTop) / 2, 0); cover.add(c);
   for (const y of [H.mastTop + .003, H.drumTop - .003]) cover.add(at(mesh(new THREE.TorusGeometry(.113, .003, 6, 40).rotateX(Math.PI / 2), M.tape), 0, y, 0));
 }
-part('Cover', bake(cover));
+bake(cover);
 
-/* the new active pitch system, mounted on the drum's top plate so it goes in with the cover: three linear
+/* the active pitch system, on the drum's top plate: three linear
    actuators tilt a non-rotating lower ring; the upper ring turns with the rotor on a bearing. Each blade is
    driven by a short pushrod up from the upper ring to a bellcrank under the hub, then a control link that runs
    under the lower arm, parallel to it, out to the pitch horn at the blade root. */
@@ -427,14 +440,14 @@ const swash = new THREE.Group(), swashRing = new THREE.Group(), swashTop = new T
     swash.add(at(mesh(cyl(.004, .004, hgt * .5, 8), M.steel), x, H.drumTop + hgt * .75, z));       // its rod
     swash.add(at(mesh(box(.02, .006, .02), M.aluDark), x, H.drumTop + .003, z));                    // mount
   }
-  swashRing.add(mesh(new THREE.TorusGeometry(.072, .006, 8, 40).rotateX(Math.PI / 2), M.fresh));
+  swashRing.add(mesh(new THREE.TorusGeometry(.072, .006, 8, 40).rotateX(Math.PI / 2), M.anod));
   swashRing.add(mesh(cyl(.072, .072, .006, 32), M.alu));
   swashRing.position.y = H.swash; swash.add(swashRing);
-  swashTop.add(mesh(new THREE.TorusGeometry(.082, .005, 8, 40).rotateX(Math.PI / 2), M.fresh));
+  swashTop.add(mesh(new THREE.TorusGeometry(.082, .005, 8, 40).rotateX(Math.PI / 2), M.anod));
   for (let i = 0; i < 3; i++) { const a = TAU * i / 3; swashTop.add(at(mesh(box(.014, .012, .014), M.aluDark), Math.cos(a) * .082, .008, Math.sin(a) * .082)); }
   swashTop.position.y = H.swash + .012; swash.add(swashTop);
   for (let i = 0; i < 3; i++) {
-    const rod = tube(V(0, 0, 0), V(0, 1, 0), .0032, M.fresh, 8), link = tube(V(0, 0, 0), V(0, 1, 0), .003, M.fresh, 8);
+    const rod = tube(V(0, 0, 0), V(0, 1, 0), .0032, M.anod, 8), link = tube(V(0, 0, 0), V(0, 1, 0), .003, M.anod, 8);
     const crank = mesh(box(.016, .012, .016), M.aluDark), endA = mesh(new THREE.SphereGeometry(.005, 8, 6), M.steel), endB = endA.clone();
     [rod, link, crank, endA, endB].forEach(m => { m.userData.keep = true; m.castShadow = false; scene.add(m); });
     links.push({ rod, link, crank, endA, endB });
@@ -443,132 +456,13 @@ const swash = new THREE.Group(), swashRing = new THREE.Group(), swashTop = new T
 cover.add(swash);
 
 /* the rotor spins round the shaft */
+cover.add(swash);
+
+/* the turbine stands on the table: stand, drivetrain and cover fixed; the rotor (frame and blades) turns */
+const turbine = new THREE.Group(); turbine.position.copy(T0); scene.add(turbine);
+turbine.add(stand, drive, cover);
 const rotor = new THREE.Group(); rotor.position.copy(T0); scene.add(rotor);
-
-/* ══ staging ══ */
-function pallet(x, z, w = 1.2, d = 1.0) {
-  const g = new THREE.Group();
-  for (let i = 0; i < 5; i++) g.add(at(mesh(box(w, .022, d / 7), M.wood), 0, .13, -d / 2 + d / 14 + i * d / 4.6));
-  for (const zz of [-d / 2 + .05, 0, d / 2 - .05]) g.add(at(mesh(box(w, .1, .09), M.wood), 0, .06, zz));
-  at(g, x, 0, z); hall.add(g); blob(x, z, w + .35, d + .35, .55, 0, true);
-}
-pallet(-.05, 2.9, 1.4, 1.0); pallet(1.45, 3.35, 1.4, 1.4); pallet(3.4, 2.45, 1.3, 1.1);
-for (const x of [2.95, 3.85]) hall.add(at(mesh(box(.16, .12, 1.0), M.foam), x, .2, 2.45));
-hall.add(at(mesh(cyl(.06, .08, .03, 16), M.black), 1.45, .155, 3.35));
-const PICK = [
-  { p: V(-1.75, H.post, 2.45) },
-  { p: V(-.4, .14 + (H.mastTop + H.drumTop) / 2 - H.mastTop + .005, 2.9) },
-  { p: V(1.45, .17 + (H.drumTop + H.top) / 2 - H.drumTop + .02, 3.35) },
-  { p: V(3.4, .275, 2.15), lie: true }, { p: V(3.4, .275, 2.45), lie: true }, { p: V(3.4, .275, 2.75), lie: true },
-  { p: V(.3, .14 + (H.drumTop - H.mastTop) / 2 + .005, 2.9) }
-];
-const GRIP = [V(0, H.post, 0), V(0, (H.mastTop + H.drumTop) / 2, 0), V(0, (H.drumTop + H.top) / 2, 0), null, null, null, V(0, (H.mastTop + H.drumTop) / 2, 0)];
-const HANG = [.45, .32, .62, .58, .58, .58, .3];
-const gripOf = i => GRIP[i] || V(R, (H.bladeLo + H.bladeHi) / 2, 0);
-function slingEnds(i) {
-  if (i === 0) return [V(.04, H.post + .01, 0), V(-.04, H.post + .01, 0)];
-  if (i >= 3 && i <= 5) return [V(R, H.bladeHi + .005, 0)];   // one lifting eye on the blade's top cap, so no sling crosses an arm
-  if (i === 2) return [V(0, H.top + .03, 0), ...[0, 1, 2].map(k => V(Math.cos(TAU * k / 3) * .35, H.armHi + .01, Math.sin(TAU * k / 3) * .35))];
-  return [0, 1, 2, 3].map(k => V(Math.cos(TAU * k / 4 + .78) * .108, H.drumTop + .002, Math.sin(TAU * k / 4 + .78) * .108));
-}
-
-/* ══ the overhead crane ══ */
-const RUN_Y = 6.4, RUN_Z = 5.6;
-const crane = new THREE.Group(); scene.add(crane);
-for (const z of [-RUN_Z, RUN_Z]) {
-  crane.add(at(mesh(box(22, .35, .18), M.craneSteel, false), 1, RUN_Y, z));
-  if (z < 0) for (let x = -8; x <= 10; x += 4.5) crane.add(at(mesh(box(.3, RUN_Y, .3), M.craneSteel, false), x, RUN_Y / 2, z - .25));
-}
-bake(crane);
-const bridge = new THREE.Group(); scene.add(bridge);
-{
-  bridge.add(at(mesh(box(.42, .6, 2 * RUN_Z + .3), M.yellow), 0, RUN_Y + .55, 0));
-  for (const z of [-RUN_Z, RUN_Z]) { bridge.add(at(mesh(box(1.6, .4, .3), M.yellow), 0, RUN_Y + .38, z)); for (const x of [-.6, .6]) bridge.add(at(mesh(cyl(.09, .09, .1, 16).rotateX(Math.PI / 2), M.black), x, RUN_Y + .25, z)); }
-  for (let i = 0; i < 6; i++) bridge.add(at(mesh(cyl(.01, .01, .3, 6), M.black, false), .3, RUN_Y + .15, -3 + i * 1.2));
-}
-bake(bridge);
-const trolley = new THREE.Group(); bridge.add(trolley);
-{
-  trolley.add(at(mesh(box(.9, .28, .7), M.yellow), 0, RUN_Y + 1.0, 0));
-  trolley.add(at(mesh(cyl(.17, .17, .6, 24).rotateZ(Math.PI / 2), M.craneSteel), 0, RUN_Y + .72, 0));
-  trolley.add(at(mesh(box(.3, .25, .3), M.craneSteel), .52, RUN_Y + .75, 0));
-}
-bake(trolley);
-const hook = new THREE.Group(); scene.add(hook);
-{
-  hook.add(at(mesh(box(.16, .22, .1), M.yellow), 0, .2, 0));
-  hook.add(at(mesh(cyl(.05, .05, .11, 16).rotateX(Math.PI / 2), M.craneSteel), 0, .27, 0));
-  const hm = mesh(new THREE.TorusGeometry(.045, .012, 8, 24, Math.PI * 1.4), M.steel); hm.rotation.z = Math.PI * .8; at(hm, 0, .03, 0); hook.add(hm);
-  hook.add(at(mesh(cyl(.012, .012, .08, 10), M.steel), 0, .1, 0));
-}
-bake(hook);
-const ropes = [0, 1].map(() => { const r = mesh(cyl(.004, .004, 1, 6), M.craneSteel, false); scene.add(r); return r; });
-const slings = new THREE.Group(); scene.add(slings);
-const slingPool = Array.from({ length: 4 }, () => { const s = tube(V(0, 0, 0), V(0, 1, 0), .004, M.sling, 6); s.castShadow = false; slings.add(s); return s; });
-
-/* ══ the build ══ */
-/* the order a team would really put it together: nothing is ever lowered through a part already in place.
-   stand → drivetrain on the mast → the drum cover (with the pitch actuators and swashplate on its top plate),
-   lowered over the drivetrain → the rotor frame, its shaft dropped through the swashplate into the bearing →
-   the three blades, each lowered outside the arm tips and slid in to its bracket */
-const STEPS = [[0], [1], [6], [2], [3, 4, 5]], ORDER = STEPS.flat();
-const PARK = V(1.8, 4.2, 0), HOOK_CLEAR = 4.3;
-const finalQ = i => new THREE.Quaternion().setFromEuler(new THREE.Euler(0, i >= 3 && i <= 5 ? -TAU * (i - 3) / 3 : 0, 0));
-const qLie = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, Math.PI / 2));
-const _v = V(0, 0, 0), _q = new THREE.Quaternion();
-function setPart(g, grip, pos, q) { g.quaternion.copy(q); g.position.copy(pos).sub(_v.copy(grip).applyQuaternion(q)); }
-const releaseAt = i => T0.clone().add(gripOf(i).clone().applyQuaternion(finalQ(i))).add(V(0, HANG[i], 0));   // where the hook lets go of part i
-function hookTravel(from, to, e) {   // an empty hook: straight up, across above everything, straight down
-  const up = Math.max(from.y, to.y, HOOK_CLEAR), out = V(0, 0, 0);
-  if (e < .3) return out.copy(from).setY(lerp(from.y, up, sm(e / .3)));
-  if (e < .7) { const k = sm((e - .3) / .4); return out.set(lerp(from.x, to.x, k), up, lerp(from.z, to.z, k)); }
-  return out.copy(to).setY(lerp(up, to.y, sm((e - .7) / .3)));
-}
-const F = .22;   // share of each lift spent fetching: the hook travels from the last part to the next
-function placeAll(u) {
-  let active = -1, p = 0;
-  parts.forEach(pt => { pt.state = 'wait'; });
-  for (let s = 0; s < STEPS.length; s++) {
-    const list = STEPS[s], f = u - s;
-    list.forEach((pi, k) => { const a = (f - k / list.length) * list.length; if (a >= 1) parts[pi].state = 'done'; else if (a > 0) { parts[pi].state = 'lift'; active = pi; p = a; } });
-  }
-  const hookPos = PARK.clone();
-  if (active < 0 && u >= STEPS.length) hookPos.copy(hookTravel(releaseAt(ORDER[ORDER.length - 1]), PARK, Math.min(1, (u - STEPS.length) / .4)));   // all in: the hook goes home
-  parts.forEach((pt, i) => {
-    const g = pt.g, parent = pt.state === 'done' && pt.rotor ? rotor : scene;
-    if (g.parent !== parent) parent.add(g);
-    const qF = finalQ(i);
-    if (pt.state === 'done') { g.quaternion.copy(qF); if (parent === rotor) g.position.set(0, 0, 0); else g.position.copy(T0); return; }
-    const grip = gripOf(i), pk = PICK[i];
-    const dropAt = T0.clone().add(grip.clone().applyQuaternion(qF)), pickAt = pk.p, qW = pk.lie ? qLie : qF;
-    if (pt.state === 'wait') { setPart(g, grip, pickAt, qW); return; }
-    const appr = i >= 3 && i <= 5 ? V(1, 0, 0).applyQuaternion(qF).multiplyScalar(.35) : V(0, 0, 0);
-    const above = dropAt.clone().add(appr), clear = 3.6, hang = HANG[i];
-    let pos, q = qF;
-    if (p < F) {
-      const k = ORDER.indexOf(i), from = k > 0 ? releaseAt(ORDER[k - 1]) : PARK;
-      hookPos.copy(hookTravel(from, pickAt.clone().add(V(0, hang, 0)), p / F)); pos = pickAt; q = qW;
-    }
-    else if (p < .42) { const e = sm((p - F) / (.42 - F)); pos = pickAt.clone().setY(pickAt.y + e * (clear - pickAt.y)); q = qW.clone().slerp(qF, e); }
-    else if (p < .68) { const e = sm((p - .42) / .26); pos = V(lerp(pickAt.x, above.x, e), clear, lerp(pickAt.z, above.z, e)); }
-    else if (p < .9) { const e = sm((p - .68) / .22); pos = above.clone().setY(clear + (above.y - clear) * e); }
-    else { pos = above.clone().lerp(dropAt, sm((p - .9) / .1)); }
-    if (p >= F) hookPos.copy(pos).add(V(0, hang, 0));
-    setPart(g, grip, pos, q);
-  });
-  bridge.position.x = hookPos.x; trolley.position.z = hookPos.z; hook.position.copy(hookPos);
-  const top = V(hookPos.x, RUN_Y + .6, hookPos.z), bot = hookPos.clone().add(V(0, .3, 0));
-  ropes.forEach((r, k) => { const o = (k - .5) * .06, a = top.clone().add(V(o, 0, 0)), b = bot.clone().add(V(o, 0, 0)); r.position.copy(a).lerp(b, .5); r.scale.y = a.distanceTo(b); });
-  slingPool.forEach(s => { s.visible = false; });
-  if (active >= 0 && p >= F) {
-    const g = parts[active].g; g.updateMatrixWorld(true);
-    slingEnds(active).forEach((e, k) => {
-      if (k >= slingPool.length) return;
-      const w = g.localToWorld(e.clone()), a = hookPos.clone().add(V(0, .02, 0)), s = slingPool[k], d = w.clone().sub(a);
-      s.visible = true; s.position.copy(a).addScaledVector(d, .5); s.quaternion.setFromUnitVectors(UP, d.clone().normalize()); s.scale.y = d.length();
-    });
-  }
-}
+rotor.add(frame, ...blades);
 
 /* ══ air: dust hanging in the light; once the tunnel runs, smoke from a rake upstream traces the flow
    round the rotor (as in real flow visualisation) ══ */
@@ -690,28 +584,6 @@ function applyTheme() {
   dirty = shadowDirty = true;
 }
 
-/* ══ camera: one shot per station; side-panel screens and phone-style screens have their own ══
-   off: shifts the turbine sideways so it sits beside the text panel (+ right, − left)        */
-const SHOT = {
-  side: [
-    { p: V(5.4, 2.35, 4.9), t: V(-.4, 1.75, .6), f: 40, off: .2 },          // welcome: the hall, the nozzle, the parts on pallets
-    { p: V(3.2, 2.2, 3.5), t: V(0, 1.85, .2), f: 38, off: .17 },            // experience: stand and drivetrain going in
-    { p: V(-1.0, 2.25, 1.2), t: V(0, 2.02, 0), f: 36, off: -.2 },           // projects: close on the new swashplate
-    { p: V(1.7, .95, 2.1), t: V(-.15, 2.35, -.1), f: 50, off: .17 },        // story: low, the blades against the nozzle
-    { p: V(-3.1, 2.6, 3.5), t: V(.3, 2.25, 0), f: 40, off: -.17 },          // resume: the finished turbine
-    { p: V(4.4, 2.0, 3.4), t: V(-.7, 2.1, -.3), f: 38, off: .16 }           // contact: wind on, smoke round the rotor
-  ],
-  sheet: [
-    { p: V(5.6, 2.7, 5.6), t: V(-.5, 1.85, .4), f: 52 },
-    { p: V(3.3, 2.4, 3.8), t: V(0, 2.1, .2), f: 50 },
-    { p: V(-1.15, 2.35, 1.35), t: V(0, 2.12, 0), f: 48 },
-    { p: V(1.5, .95, 1.9), t: V(-.15, 2.4, -.1), f: 60 },
-    { p: V(-2.9, 2.5, 3.4), t: V(.3, 2.3, 0), f: 52 },
-    { p: V(3.7, 2.1, 3.0), t: V(-.6, 2.15, -.3), f: 54 }
-  ]
-};
-const STATION_U = [0, 1.86, 3.0, 4.0, 5.0, 6];
-const NS = STATION_U.length - 1;
 let CW = 1, CH = 1;
 function size() {
   CW = innerWidth; CH = innerHeight;
@@ -738,91 +610,54 @@ function loadPost() {
   }).catch(() => {});
 }
 
-/* ══ callouts: labels in index.html pinned to points on the model ══ */
-const callouts = [].slice.call(document.querySelectorAll('.co')).map(el => ({ el, st: +el.dataset.st, anchor: el.dataset.anchor, box: el.querySelector('.co-box'), dot: el.querySelector('.co-dot'), line: el.querySelector('.co-line'), shown: 0 }));
-const ANCHOR = {
-  drive: () => parts[1].g.localToWorld(V(.1, H.mastTop + .06, .05)),
-  generator: () => parts[1].g.localToWorld(V(.03, H.mastTop + .04, .05)),
-  nozzle: () => V(NOZ_X + .25, NOZ_Y + NOZ_S / 2 + .22, -NOZ_S / 2 + .6),
-  blade: () => parts[4].g.localToWorld(V(R, H.bladeHi - .15, 0)),
-  swash: () => V(T0.x + .06, T0.y + H.swash, T0.z + .07),
-  rotor: () => rotor.localToWorld(V(R * .7, H.armHi, R * .7))
-};
-const _p = V(0, 0, 0);
-function placeCallouts(s, sheet) {
-  const near = Math.round(s), settle = 1 - sm((Math.abs(s - near) - .08) / .2);
-  const panel = document.querySelector('.st.cur .panel'), pr = panel ? panel.getBoundingClientRect() : null, onLeft = !panel || panel.parentNode.getAttribute('data-side') !== 'right';
-  callouts.forEach(c => {
-    let want = c.st === near ? settle : 0;
-    if (c.anchor === 'swash' && !(Hm.pitch.on)) want = 0;
-    c.shown += (want - c.shown) * .25; if (c.shown < .01) c.shown = 0;
-    c.el.style.opacity = c.shown.toFixed(3); c.el.classList.toggle('on', c.shown > .5);
-    if (!c.shown) return;
-    _p.copy(ANCHOR[c.anchor]()).project(camera);
-    const ax = (_p.x + 1) / 2 * CW, ay = (1 - _p.y) / 2 * CH, bw = c.box.offsetWidth, bh = c.box.offsetHeight;
-    let bx, by;
-    if (sheet) {
-      const limit = pr ? pr.top - 16 : CH * .5, hud = document.querySelector('.hud'), hr = hud && hud.getClientRects().length ? hud.getBoundingClientRect() : null, floor = hr && hr.height ? hr.bottom + 10 : 76;
-      bx = Math.max(12, Math.min(CW - bw - 12, ax - bw / 2)); by = Math.max(floor, Math.min(limit - bh, ay - bh - 46));
-      if (limit - bh < floor || ay > limit + 8) { c.el.style.opacity = '0'; return; }   // no room above the sheet: leave the label out
-    } else {
-      const left = onLeft;   // the panel is on the left: put the label between it and the model
-      bx = left ? ax - bw - 46 : ax + 46; by = ay - bh - 34;
-      if (pr && left && bx < pr.right + 16) bx = ax + 46;
-      if (pr && !left && bx + bw > pr.left - 16) bx = ax - bw - 46;
-      bx = Math.max(12, Math.min(CW - bw - 70, bx)); by = Math.max(80, Math.min(CH - bh - 70, by));
-    }
-    const ex = bx + (bx > ax ? 0 : bw), ey = by + bh, dx = ex - ax, dy = ey - ay;
-    c.box.style.transform = `translate(${bx | 0}px,${by | 0}px)`;
-    c.dot.style.transform = `translate(${ax - 5 | 0}px,${ay - 5 | 0}px)`;
-    c.line.style.width = Math.hypot(dx, dy).toFixed(1) + 'px';
-    c.line.style.transform = `translate(${ax}px,${ay}px) rotate(${Math.atan2(dy, dx)}rad)`;
-  });
-}
 
-/* ══ the loop: draws while something moves; the wind keeps it alive once the cover is gone ══ */
-let dirty = true, shadowDirty = true, uShown = 0, sShown = 0, spin = 0, spinV = 0, ampShown = 0, last = performance.now(), first = true, t = 0;
+/* ══ camera: one shot per tunnel section; side-column screens and phone-style screens have their own ══
+   p camera, t target, f vertical field of view, off sideways shift of the picture (fraction of the width) */
+const SHOT = {
+  side: [
+    { p: V(4.9, 2.1, 3.9), t: V(-.55, 2.0, -.3), f: 36, off: .1 },       // the tunnel running: turbine, nozzle and smoke
+    { p: V(1.6, 1.25, 2.05), t: V(-.1, 2.25, -.05), f: 46, off: .12 },    // under the rotor, blades sweeping past
+    { p: V(.82, 2.3, .9), t: V(0, 2.1, 0), f: 40, off: .12 }             // the hub: swashplate, pushrods and blade clamps
+  ],
+  sheet: [
+    { p: V(4.1, 2.25, 3.4), t: V(-.6, 2.15, -.3), f: 54 },
+    { p: V(1.5, 1.2, 1.9), t: V(-.1, 2.35, -.05), f: 62 },
+    { p: V(.85, 2.35, .95), t: V(0, 2.18, 0), f: 54 }
+  ]
+};
+const NS = SHOT.side.length - 1;
+
+/* ══ the loop: draws only while the tunnel layer is showing ══ */
+let dirty = true, shadowDirty = true, tShown = 0, spin = 0, spinV = 0, last = performance.now(), first = true, t = 0;
 let liveKmh = 12;
 if (window.__wx) window.__wx.on(d => { if (d && d.speed != null) liveKmh = d.speed; });
 let slowFrames = 0, frameN = 0;
 const _cp = V(0, 0, 0), _ct = V(0, 0, 0);
+const PITCH = THREE.MathUtils.degToRad(10);   // blade pitch amplitude: θ = A sin ψ
 function tick(now) {
   requestAnimationFrame(tick);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (document.hidden || (S.coverOpaque && !first) || document.body.classList.contains('past-end')) return;
+  if (document.hidden || (!(Tn.op > 0) && !first)) return;
   frameN++;
-  const s = Math.max(0, Math.min(NS, Hm.s || 0));
   const k = reduceMotion ? 1 : 1 - Math.exp(-dt * 5);
-  const sPrev = sShown; sShown += (s - sShown) * k; if (Math.abs(s - sShown) < 1e-4) sShown = s;
-  const i = Math.min(NS - 1, Math.floor(sShown)), f = sm(sShown - i);
-  const uT = lerp(STATION_U[i], STATION_U[i + 1], sShown - i), uPrev = uShown;
-  uShown = uT;
-  // rotor: still until the wind is on, then at Toronto's live wind speed
-  const windOn = sm((uShown - 5.4) / .5);
-  const spinT = reduceMotion ? 0 : windOn * Math.max(.6, Math.min(3, .5 + liveKmh * .07));
+  const tT = Math.max(0, Math.min(NS, Tn.t || 0)), tPrev = tShown;
+  tShown += (tT - tShown) * k; if (Math.abs(tT - tShown) < 1e-4) tShown = tT;
+  const i = Math.min(NS - 1, Math.floor(tShown)), f = sm(tShown - i);
+  // the rotor runs at Toronto's live wind speed, gently scaled
+  const spinT = reduceMotion ? 0 : Math.max(.7, Math.min(3, .6 + liveKmh * .07));
   spinV += (spinT - spinV) * (1 - Math.exp(-dt * 1.5));
   spin += spinV * dt; rotor.rotation.y = -spin;
-  // pitch: on once the blades are in
-  const ampT = Hm.pitch.on && uShown > 4.3 ? Hm.pitch.amp : 0;
-  ampShown += (ampT - ampShown) * (1 - Math.exp(-dt * 4));
-  const moving = sShown !== sPrev || uShown !== uPrev || spinV > 1e-3 || Math.abs(ampT - ampShown) > .01 || dirty;
-  // the wind's pulses always move (that is the scene's life); on weak hardware, at 30 fps while nothing else moves
-  if (!moving && lite && frameN % 2) return;   // dust and smoke drift at 30 fps on weak hardware while nothing else moves
+  if (lite && frameN % 2 && tShown === tPrev && !dirty) return;   // 30 fps on weak hardware while the camera is still
   t += dt;
-  air(dt, windOn, t);
-  if (uShown !== uPrev || first) { placeAll(Math.min(uShown, 5.999)); shadowDirty = true; }
+  air(dt, 0, t);   // no smoke: in the real tests the air is clear
   // blades pitch through each turn: θ = A sin ψ, ψ the blade's angle round the shaft from downstream
-  const A = THREE.MathUtils.degToRad(ampShown), tilt = A * .55;
+  const A = reduceMotion ? 0 : PITCH, tilt = A * .55;
   swashRing.rotation.x = tilt; swashTop.rotation.x = tilt;
-  rotor.updateMatrixWorld(true); parts[6].g.updateMatrixWorld(true);
+  rotor.updateMatrixWorld(true); turbine.updateMatrixWorld(true);
   blades.forEach((h, n) => {
-    const pv = h.userData.pivot, ln = links[n], on = parts[3 + n].state === 'done'; h.updateMatrixWorld(true);
+    const pv = h.userData.pivot, ln = links[n]; h.updateMatrixWorld(true);
     const w = pv.getWorldPosition(_cp), psi = Math.atan2(-(w.z - T0.z), w.x - T0.x);
-    pv.rotation.y = on ? A * Math.sin(psi) : 0;
-    h.userData.horn.visible = on;
-    [ln.rod, ln.link, ln.crank, ln.endA, ln.endB].forEach(m => { m.visible = on; });
-    if (!on) return;
-    pv.updateMatrixWorld(true);
+    pv.rotation.y = A * Math.sin(psi); pv.updateMatrixWorld(true);
     const horn = h.userData.horn.getWorldPosition(_ct).clone();
     const rr = .082, bx = Math.cos(psi) * rr, bz = -Math.sin(psi) * rr, by = H.swash + .02 - bz * Math.tan(tilt);
     const a = V(T0.x + bx, T0.y + by, T0.z + bz), b = a.clone().add(V(0, .05, 0));      // pushrod: upper ring → bellcrank
@@ -830,38 +665,31 @@ function tick(now) {
     place(ln.rod, a, b); place(ln.link, b, horn);
     ln.crank.position.copy(b); ln.crank.rotation.set(0, -psi, 0); ln.endA.position.copy(b); ln.endB.position.copy(horn);
   });
-  Hm.pitchNow = THREE.MathUtils.radToDeg(blades[0].userData.pivot.rotation.y);
 
-  // camera between this station's shot and the next
-  const L = Hm.sheet ? SHOT.sheet : SHOT.side, a = Hm.fixCam || L[i], b = Hm.fixCam || L[i + 1];   // fixCam: a test view
-  camera.position.lerpVectors(a.p, b.p, f); _ct.lerpVectors(a.t, b.t, f);
-  camera.fov = lerp(a.f, b.f, f); camera.aspect = CW / CH;
-  // keep the subject in frame on very tall or very wide screens
-  const ar = CW / CH; if (!Hm.sheet && ar < 1.3) camera.fov *= 1.3 / ar;
+  // camera between this section's shot and the next
+  const L = Tn.sheet ? SHOT.sheet : SHOT.side, sa = Tn.fixCam || L[i], sb = Tn.fixCam || L[i + 1];
+  camera.position.lerpVectors(sa.p, sb.p, f); _ct.lerpVectors(sa.t, sb.t, f);
+  camera.fov = lerp(sa.f, sb.f, f); camera.aspect = CW / CH;
+  const ar = CW / CH; if (!Tn.sheet && ar < 1.3) camera.fov *= 1.3 / ar;
   if (!reduceMotion) { camera.position.x += Math.sin(t * .23) * .018; camera.position.y += Math.sin(t * .31 + 1) * .012; _ct.y += Math.sin(t * .19) * .006; }   // a held camera, not a locked-off one
   camera.lookAt(_ct);
-  const off = Hm.sheet ? 0 : lerp(a.off || 0, b.off || 0, f);
-  camera.setViewOffset(CW, CH, -off * CW, Hm.sheet ? CH * .2 : 0, CW, CH);
+  const off = Tn.sheet ? 0 : lerp(sa.off || 0, sb.off || 0, f);
+  camera.setViewOffset(CW, CH, -off * CW, Tn.sheet ? CH * .2 : 0, CW, CH);
   camera.updateProjectionMatrix();
 
-  if (shadowDirty || (spinV > 1e-3 && frameN % (lite ? 6 : 2) === 0)) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
+  if (shadowDirty || frameN % (lite ? 6 : 2) === 0) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
   if (composer) composer.render(); else renderer.render(scene, camera);
-  placeCallouts(sShown, Hm.sheet);
-  // a simple governor: while things move (a frame every vsync), lower the resolution if frames run long
-  if (moving && !first && !noGov) {
+  // a simple governor: lower the resolution if frames run long (post-processing goes first)
+  if (!first && !noGov && Tn.op > .99) {
     if (dt > .03) { if (++slowFrames > 45 && composer) { dropPost(); slowFrames = 0; } else if (slowFrames > 45 && dpr > .75) { dpr = Math.max(.75, dpr - .25); renderer.setPixelRatio(dpr); renderer.setSize(CW, CH, false); slowFrames = 0; } }
     else slowFrames = Math.max(0, slowFrames - 2);
   }
   dirty = false;
-  if (first) {
-    first = false; canvas.classList.add('on'); S.has3d = true; S.buildProgress = 1; setTimeout(loadPost, 400);
-    try { if (dpr < 1 && tier === 'high' && !composer) localStorage.setItem('cl-gfx', 'low'); } catch (e) {}
-  }
+  if (first) { first = false; Tn.ready = true; setTimeout(loadPost, 400); }
 }
 addEventListener('resize', size);
 addEventListener('cl-themechange', applyTheme);
-Hm.redraw = () => { dirty = true; };
-size(); applyTheme(); placeAll(0);
-S.buildProgress = .7;
+Tn.redraw = () => { dirty = true; };
+size(); applyTheme();
 (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()).then(() => requestAnimationFrame(tick));
-Hm.debug = { renderer, scene, camera, tier, parts, placeAll, blades, swash, info: () => renderer.info };
+Tn.debug = { renderer, scene, camera, tier, blades, swash, info: () => renderer.info };

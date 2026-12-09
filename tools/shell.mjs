@@ -2,7 +2,7 @@
 // Each page marks the spots with   <!-- shell:header --> … <!-- /shell:header -->
 //                                  <!-- shell:footer --> … <!-- /shell:footer -->
 // and names itself on <body data-page="work"> so its link is marked as the current page.
-// story.html writes its own header by hand (it adds the sound button and chapter place); keep its links in step.
+// index.html (the Follow the Wind journey) writes its own header by hand (sound button, chapter place); keep its links in step.
 // Run after changing a link:   node tools/shell.mjs
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -60,7 +60,6 @@ ${PAGES.map(([, href, label]) => `      <li><a href="${href}">${label}</a></li>`
       <li><a href="https://hab.civmin.utoronto.ca/people/chenyu-li/" target="_blank" rel="noopener">Research group</a></li>
     </ul>
     <ul>
-      <li><a href="story.html">Follow the wind, a 3D story</a></li>
       <li><a href="laptop.html">My office in 3D</a></li>
       <li><a href="robot-sim.html">Robotic arm simulator</a></li>
     </ul>

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   world.js · the 3D world behind story.html
+   world.js · the 3D world behind the home page (index.html)
    ─────────────────────────────────────────────────────────────────
    One continuous landscape laid out west → east, from the Rockies to
    the Dutch coast (the map is in world-terrain.js). A wind current
@@ -39,7 +39,7 @@ async function slice(sceneProgress) {
 STORY.buildProgress = 0;
 const canvas = document.getElementById('world');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const phone = !!(window.__terrain && window.__terrain.phone);   // decided once, in the head of story.html
+const phone = !!(window.__terrain && window.__terrain.phone);   // decided once, in the head of index.html
 const VW = () => document.documentElement.clientWidth, VH = () => document.documentElement.clientHeight;   // the page, not the pinch-zoomed viewport
 
 /* How much the graphics card can take. Integrated graphics (most thin laptops) spend as long smoothing
@@ -1020,6 +1020,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const realDt = Math.min(.25, clock.getDelta()), dt = Math.min(.05, realDt);   // easing uses real time so slow devices don't lag behind
   if (STORY.coverOpaque) return;                        // the cover is fully in front: draw nothing yet
+  if (STORY.tunnelOpaque) return;                       // the Delft tunnel covers the landscape
   if (!STORY.sceneVisible && !first) return;            // nothing on screen to draw (phone reading a sheet)
   worldTime += reduceMotion ? 0 : dt;
 

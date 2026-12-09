@@ -33,7 +33,7 @@
 
 /* A reload (F5, Ctrl+R, the browser's reload button) on any page sends the
    visitor back to the loading cover on the home page, to enter the site again
-   the way they did on their first visit. index.html and story.html show their
+   the way they did on their first visit. index.html shows its
    own cover on a reload, and a page shown inside the 3D office's laptop
    screen (an iframe) is left alone. */
 (function () {
