@@ -14,13 +14,15 @@
 } }
 </script>
 <link rel="modulepreload" href="./vendor/three/three.module.min.js" />
-<link rel="modulepreload" href="vawt.js?v=1" />
+<link rel="modulepreload" href="vawt.js?v=2" />
+<link rel="modulepreload" href="./vendor/three/addons/loaders/RGBELoader.js" />
+<link rel="modulepreload" href="./vendor/three/addons/geometries/RoundedBoxGeometry.js" />
 <link rel="modulepreload" href="./vendor/three/addons/utils/BufferGeometryUtils.js" />
 <link rel="modulepreload" href="./vendor/three/addons/environments/RoomEnvironment.js" />
 <link rel="preload" href="fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="site.css?v=12" />
-<link rel="stylesheet" href="shell.css?v=8" />
+<link rel="stylesheet" href="site.css?v=13" />
+<link rel="stylesheet" href="shell.css?v=9" />
 <link rel="stylesheet" href="site-prefs.css" />
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
 <script src="site-prefs.js?v=2"></script>
@@ -35,9 +37,10 @@
 <!--
   HOME
   The wind cover (shared with story.html) opens onto a full-screen 3D wind tunnel (vawt.js): the design
-  team's vertical-axis turbine, put together by an overhead crane as you scroll through seven stations
-  (welcome, experience, projects, story, resume, new active pitch control, contact). Each station is one
-  panel over the scene; phones and portrait tablets show it as a sheet below the 3D. Detail lives on
+  team's vertical-axis turbine, put together by an overhead crane as you scroll through six stations
+  (welcome, experience, projects, story, resume, contact). Each station is a short column of text set on
+  the scene over a soft scrim; phones and portrait tablets show it along the bottom. The new active pitch
+  system is flagged inside Experience and Projects and shown on the model. Detail lives on
   projects.html, experience.html, life.html, resume.html and coursework.html. Header and footer: tools/shell.mjs.
 -->
 <style>
@@ -96,12 +99,14 @@
   @keyframes cvPulse { from { box-shadow: 0 0 0 0 rgba(174,203,247,.9), 0 0 60px rgba(110,156,232,.8); } to { box-shadow: 0 0 0 46px rgba(174,203,247,0), 0 0 0 rgba(110,156,232,0); } }
   #cover.leaving .cv-enter { opacity: 0; transform: translateX(var(--btn-x, -50%)) scale(1.25); transition: opacity .3s .05s, transform .5s cubic-bezier(.2,.8,.2,1); }
   @media (max-width: 640px) { .cv-line { font-size: 1rem; } .cv-enter { height: 54px; min-width: 210px; } .cv-top span { display: none; } }
-  /* ── home: one full-screen 3D wind tunnel (vawt.js); one panel per station scrolls over it ── */
-  :root { --tun: #D5DBE1; --pn-bg: rgba(255,255,255,.9); --pn-line: #D3D9E0; --pn-ink: #16191D; --pn-ink2: #4E565F; --pn-acc: #1E3765; --pn-btn: #16191D; --pn-btn-ink: #FFFFFF; --pn-new: #2F6FD6; --mono: 'IBM Plex Mono', ui-monospace, monospace; }
-  html[data-theme="dark"] { --tun: #0B1626; --pn-bg: rgba(9,18,33,.82); --pn-line: rgba(157,187,238,.26); --pn-ink: #FFFFFF; --pn-ink2: #A9B6C8; --pn-acc: #9DBBEE; --pn-btn: #E8EDF5; --pn-btn-ink: #0E1B2E; --pn-new: #7FB0FF; }
-  html:has(body[data-page="home"]) { scroll-padding-top: 64px; scroll-snap-type: y proximity; }
+  /* ── home: one full-screen 3D wind tunnel (vawt.js). Each station is a short column of text set straight
+     onto the scene, over a soft scrim on its side (desktop) or along the bottom (phones); no cards ── */
+  :root { --tun: #8A9098; --sc: 246,247,246; --pn-ink: #15181C; --pn-ink2: #48505A; --pn-line: rgba(21,24,28,.14); --pn-acc: #1E3765; --pn-btn: #15181C; --pn-btn-ink: #FFFFFF; --pn-bg: rgba(246,247,246,.86); --new-bg: #F0C02E; --new-ink: #2B2203; --mono: 'IBM Plex Mono', ui-monospace, monospace; }
+  html[data-theme="dark"] { --tun: #07090C; --sc: 9,11,14; --pn-ink: #F3F5F7; --pn-ink2: #A7B0BA; --pn-line: rgba(243,245,247,.16); --pn-acc: #9DBBEE; --pn-btn: #F3F5F7; --pn-btn-ink: #0D1014; --pn-bg: rgba(12,15,19,.78); --new-bg: #E3B12A; --new-ink: #241B00; }
+  html:has(body[data-page="home"]) { scroll-padding-top: 0; scroll-snap-type: y proximity; }
   body[data-page="home"] { background: var(--tun); }
-  body[data-page="home"] .site-bar { background: color-mix(in srgb, var(--paper) 76%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom-color: transparent; }
+  body[data-page="home"] .site-bar { position: fixed; left: 0; right: 0; background: transparent; border-bottom-color: transparent; transition: background .3s; }
+  body[data-page="home"] .site-bar::before { content: ""; position: absolute; inset: 0 0 -28px; z-index: -1; pointer-events: none; background: linear-gradient(rgba(var(--sc),.82), rgba(var(--sc),0)); }
   body[data-page="home"] .foot-main { display: none; }
   body[data-page="home"] .site-foot { position: relative; z-index: 4; scroll-snap-align: end; }
   #tunnel { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; opacity: 0; transition: opacity .8s ease; }
@@ -109,138 +114,147 @@
   body.no3d #tunnel { display: none; }
   body.no3d { background: var(--tun) url(img/tunnel-light.webp) center / cover fixed no-repeat; }
   html[data-theme="dark"] body.no3d { background-image: url(img/tunnel-dark.webp); }
+  /* the lens: a little vignette and film grain over the render, so it reads as a photograph */
+  .lens { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0,0,0,.28)); }
+  .lens::after { content: ""; position: absolute; inset: 0; opacity: .07; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  body.no3d .lens::after { display: none; }
+  /* the scrims: one per side, faded in for the station's side */
+  .scrim { position: fixed; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+  .scrim.l { inset: 0 auto 0 0; width: min(700px, 52vw); background: linear-gradient(90deg, rgba(var(--sc),.88) 0%, rgba(var(--sc),.72) 45%, rgba(var(--sc),0) 100%); }
+  .scrim.r { inset: 0 0 0 auto; width: min(700px, 52vw); background: linear-gradient(270deg, rgba(var(--sc),.88) 0%, rgba(var(--sc),.72) 45%, rgba(var(--sc),0) 100%); }
+  .scrim.b { inset: auto 0 0 0; height: 64svh; background: linear-gradient(0deg, rgba(var(--sc),.97) 0%, rgba(var(--sc),.92) 48%, rgba(var(--sc),0) 100%); }
+  body[data-side="left"] .scrim.l, body[data-side="right"] .scrim.r { opacity: 1; }
+  body.loading .scrim, body.past-end .scrim, body.no3d .scrim { opacity: 0 !important; }
 
   /* the stations */
   .stations { position: relative; z-index: 2; }
-  .st { min-height: calc(100svh - 64px); display: flex; align-items: center; padding: 28px clamp(20px, 4vw, 56px); scroll-snap-align: start; }
-  .st[data-side="right"] { justify-content: flex-end; padding-right: calc(clamp(20px, 4vw, 56px) + 110px); }
-  .panel { width: min(540px, 44vw); background: var(--pn-bg); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid var(--pn-line); padding: 24px 28px 28px; color: var(--pn-ink);
-    transition: opacity .7s ease, transform .9s cubic-bezier(.2,.8,.15,1); }
-  .js .st:not(.in) .panel { opacity: 0; transform: translateY(24px); }
-  body.loading .st .panel { opacity: 0; transform: translateY(24px); }
-  .kick { display: flex; justify-content: space-between; gap: 1rem; font: 500 11px/1.4 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--pn-ink2); padding-bottom: 10px; border-bottom: 1px solid var(--pn-line); }
-  .kick b { color: var(--pn-ink); font-weight: 500; }
-  .kick .new { color: var(--pn-new); }
-  .panel h1, .panel h2 { color: var(--pn-ink); letter-spacing: -.025em; margin: 20px 0 8px; }
-  .panel h1 { font-size: clamp(1.75rem, 2.7vw, 2.5rem); line-height: 1.08; }
-  .panel h2 { font-size: clamp(1.7rem, 2.6vw, 2.4rem); line-height: 1.06; }
-  .panel p { color: var(--pn-ink2); font-size: var(--t-small); line-height: 1.55; }
-  .panel .lead { font-size: 1.0625rem; color: var(--pn-ink); }
-  .panel a { color: var(--pn-ink); text-decoration-color: var(--pn-acc); }
-  .avail { display: flex; gap: .7rem; align-items: flex-start; margin-top: 18px; padding: 12px 14px; border: 1px solid var(--pn-line); font-size: var(--t-small) !important; color: var(--pn-ink) !important; }
-  .avail i { width: 8px; height: 8px; border-radius: 50%; background: #2FA060; flex: none; margin-top: .45em; }
-  .pbtns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-  .pbtn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid color-mix(in srgb, var(--pn-ink) 55%, transparent); color: var(--pn-ink) !important; font: 700 var(--t-small) var(--f); text-decoration: none; white-space: nowrap; transition: background .2s, color .2s, border-color .2s; }
-  .pbtn:hover { border-color: var(--pn-ink); }
-  .pbtn.primary { background: var(--pn-btn); border-color: var(--pn-btn); color: var(--pn-btn-ink) !important; }
-  .pbtn.primary:hover { background: var(--pn-acc); border-color: var(--pn-acc); color: var(--pn-btn-ink) !important; }
-  .rows { margin-top: 6px; }
-  .rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 11px 0; border-bottom: 1px solid var(--pn-line); align-items: baseline; }
-  .rows b { font-size: .9375rem; color: var(--pn-ink); }
-  .rows span { grid-column: 1; font-size: .875rem; color: var(--pn-ink2); line-height: 1.4; }
-  .rows em { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-style: normal; font-weight: 700; font-size: .875rem; color: var(--pn-acc); text-align: right; max-width: 12rem; line-height: 1.35; }
-  .proj { margin-top: 6px; }
-  .proj a { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--pn-line); text-decoration: none; }
-  .proj img { width: 92px; height: 69px; object-fit: cover; background: #EEF1F4; }
+  .st { min-height: 100svh; display: flex; align-items: center; padding: 88px clamp(24px, 5vw, 72px) 48px; scroll-snap-align: start; }
+  .st[data-side="right"] { justify-content: flex-end; padding-right: calc(clamp(24px, 5vw, 72px) + 96px); }
+  .panel { width: min(440px, 40vw); color: var(--pn-ink); transition: opacity .55s ease, transform .8s cubic-bezier(.2,.8,.15,1); }
+  .js .st:not(.cur) .panel { opacity: 0; transform: translateY(18px); }
+  body.loading .st .panel { opacity: 0; transform: translateY(18px); }
+  .panel h1, .panel h2 { color: var(--pn-ink); letter-spacing: -.028em; font-weight: 720; margin: 0 0 12px; text-wrap: balance; }
+  .panel h1 { font-size: clamp(1.9rem, 2.6vw, 2.6rem); line-height: 1.06; }
+  .panel h2 { font-size: clamp(1.6rem, 2.1vw, 2.1rem); line-height: 1.08; }
+  .panel p { color: var(--pn-ink2); font-size: .96875rem; line-height: 1.55; text-wrap: pretty; }
+  .panel .lead { color: var(--pn-ink); font-size: 1.0625rem; }
+  .panel a { color: var(--pn-ink); }
+  .avail { display: flex; gap: .6rem; align-items: baseline; margin-top: 14px; font-size: .9375rem !important; }
+  .avail i { width: 8px; height: 8px; border-radius: 50%; background: #2FA060; flex: none; position: relative; top: -1px; box-shadow: 0 0 0 4px rgba(47,160,96,.18); }
+  .avail b { color: var(--pn-ink); }
+  .pbtns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 22px; }
+  .pbtn { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; font: 650 .9375rem var(--f); color: var(--pn-ink) !important; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--pn-ink) 35%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 5px; white-space: nowrap; transition: text-decoration-color .2s; }
+  .pbtn:hover { text-decoration-color: var(--pn-ink); }
+  .pbtn.primary { padding: 0 20px; border-radius: 999px; background: var(--pn-btn); color: var(--pn-btn-ink) !important; text-decoration: none; transition: transform .2s, background .2s; }
+  .pbtn.primary:hover { transform: translateY(-1px); background: var(--pn-acc); }
+  html[data-theme="dark"] .pbtn.primary:hover { background: #FFFFFF; }
+  .pbtn:focus-visible { outline: 2px solid var(--pn-acc); outline-offset: 3px; }
+  /* "New": the active pitch system, flagged where it belongs (the captaincy and the turbine project) */
+  .new { display: inline-flex; align-items: center; gap: .35rem; margin-top: 6px; padding: 2px 9px 3px; border-radius: 999px; background: var(--new-bg); color: var(--new-ink) !important; font-size: .78125rem; font-weight: 650; line-height: 1.5; width: fit-content; }
+  .new::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .75; }
+  .rows { margin-top: 4px; }
+  .rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 16px; padding: 10px 0; border-top: 1px solid var(--pn-line); align-items: baseline; }
+  .rows b { font-size: .96875rem; color: var(--pn-ink); font-weight: 650; }
+  .rows span:not(.new) { grid-column: 1; font-size: .875rem; color: var(--pn-ink2); line-height: 1.4; }
+  .rows .new { grid-column: 1; }
+  .rows em { grid-column: 2; grid-row: 1; font-style: normal; font-weight: 600; font-size: .875rem; color: var(--pn-acc); text-align: right; max-width: 11rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+  .proj { margin-top: 4px; }
+  .proj a { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--pn-line); text-decoration: none; }
+  .proj img { width: 76px; height: 57px; object-fit: cover; border-radius: 6px; background: #EEF1F4; }
   .proj img.fit { object-fit: contain; padding: 4px; }
-  .proj b { display: block; font-size: .9375rem; color: var(--pn-ink); }
-  .proj span { display: block; margin-top: 2px; font-size: .875rem; line-height: 1.45; color: var(--pn-ink2); }
-  .proj a:hover b { text-decoration: underline; text-decoration-color: var(--pn-acc); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-  .route { display: grid; grid-template-columns: repeat(3, 1fr); margin: 22px 0 4px; }
-  .route li { position: relative; padding-top: 20px; }
-  .route li::before { content: ""; position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--pn-ink); }
-  .route li:not(:last-child)::after { content: ""; position: absolute; left: 16px; right: 6px; top: 5px; border-top: 1.5px dashed color-mix(in srgb, var(--pn-acc) 70%, transparent); }
-  .route b { display: block; font-size: .9375rem; color: var(--pn-ink); }
-  .route span { display: block; font: 500 10.5px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--pn-ink2); }
-  .skills { margin-top: 6px; }
-  .skills div { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--pn-line); }
-  .skills dt { font: 500 10.5px/1.9 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--pn-acc); }
+  .proj b { display: block; font-size: .96875rem; color: var(--pn-ink); font-weight: 650; }
+  .proj span span { display: block; margin-top: 2px; font-size: .875rem; line-height: 1.42; color: var(--pn-ink2); }
+  .proj a:hover b { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  .route { display: grid; grid-template-columns: repeat(3, 1fr); margin: 20px 0 4px; }
+  .route li { position: relative; padding-top: 18px; }
+  .route li::before { content: ""; position: absolute; left: 0; top: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--pn-ink); }
+  .route li:not(:last-child)::after { content: ""; position: absolute; left: 15px; right: 8px; top: 4px; border-top: 1.5px dashed var(--pn-line); }
+  .route b { display: block; font-size: .96875rem; color: var(--pn-ink); }
+  .route span { display: block; font-size: .8125rem; line-height: 1.45; color: var(--pn-ink2); }
+  .skills { margin-top: 4px; }
+  .skills div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-top: 1px solid var(--pn-line); }
+  .skills dt { font-size: .8125rem; line-height: 1.75; font-weight: 650; color: var(--pn-acc); }
   .skills dd { font-size: .9375rem; color: var(--pn-ink); line-height: 1.45; }
-  .mail { display: block; margin-top: 16px; font-size: clamp(1.15rem, 1.8vw, 1.45rem); font-weight: 700; word-break: break-word; }
-  .minor { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-top: 18px; font-size: var(--t-small); }
-  /* the pitch control */
-  .pitch { display: grid; grid-template-columns: 1fr 1fr; margin-top: 18px; border: 1px solid var(--pn-line); }
-  .pitch button { min-height: 58px; padding: 8px 12px; background: none; border: 0; color: var(--pn-ink2); font: inherit; text-align: left; cursor: pointer; transition: background .2s, color .2s; }
-  .pitch button + button { border-left: 1px solid var(--pn-line); }
-  .pitch button b { display: block; font-size: .9375rem; color: inherit; }
-  .pitch button span { display: block; font: 500 10.5px/1.6 var(--mono); letter-spacing: .07em; text-transform: uppercase; }
-  .pitch button[aria-pressed="true"] { background: var(--pn-btn); color: var(--pn-btn-ink); }
-  .pitch button[data-mode="active"][aria-pressed="false"] span { color: var(--pn-new); }
-  .pitch button:focus-visible, .amp-in:focus-visible { outline: 2px solid var(--pn-acc); outline-offset: 2px; }
-  .amp { display: flex; justify-content: space-between; margin-top: 14px; font-size: .875rem; color: var(--pn-ink2); }
-  .amp output { font-weight: 700; color: var(--pn-ink); font-variant-numeric: tabular-nums; }
-  .amp-in { width: 100%; margin: 6px 0 0; accent-color: var(--pn-new); height: 28px; }
-  .amp-in:disabled { opacity: .4; }
-  .pitch-now { margin-top: 6px; font-size: .875rem !important; font-variant-numeric: tabular-nums; }
-  .pitch-now b { color: var(--pn-ink); }
-  .credit { margin-top: 12px; font-size: .8125rem !important; }
+  .mail { display: inline-block; margin-top: 8px; font-size: clamp(1.15rem, 1.6vw, 1.4rem); font-weight: 700; letter-spacing: -.01em; word-break: break-word; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--pn-acc); }
+  .minor { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin-top: 10px; font-size: .875rem; }
+  .minor a { color: var(--pn-ink2) !important; text-underline-offset: 4px; }
 
   /* labels pinned to the model (placed by vawt.js) */
   .callouts { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
   .co { position: absolute; inset: 0; opacity: 0; }
-  .co-box { position: absolute; left: 0; top: 0; max-width: 250px; padding: 6px 12px 7px; background: var(--pn-bg); border-left: 2px solid var(--pn-ink); color: var(--pn-ink); will-change: transform; }
-  .co-box b { display: block; font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
-  .co-box span { display: block; margin-top: 4px; font: 500 10.5px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--pn-ink2); }
-  .co-dot { position: absolute; left: 0; top: 0; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--pn-ink); background: var(--pn-bg); }
-  .co-line { position: absolute; left: 0; top: 0; height: 1px; background: var(--pn-ink); opacity: .7; transform-origin: 0 0; }
+  .co-box { position: absolute; left: 0; top: 0; max-width: 230px; padding: 7px 12px 8px; border-radius: 10px; background: var(--pn-bg); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--pn-ink); will-change: transform; box-shadow: 0 6px 24px rgba(0,0,0,.12); }
+  .co-box b { display: block; font-size: 17px; font-weight: 700; letter-spacing: -.015em; line-height: 1.15; }
+  .co-box span { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.35; color: var(--pn-ink2); }
+  .co-box .new { margin: 0 0 4px; font-size: 11.5px; padding: 1px 8px 2px; }
+  .co-dot { position: absolute; left: 0; top: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--pn-ink); box-shadow: 0 0 0 3px var(--pn-bg); }
+  .co-line { position: absolute; left: 0; top: 0; height: 1px; background: var(--pn-ink); opacity: .55; transform-origin: 0 0; }
   body.no3d .callouts { display: none; }
 
   /* the station rail and the build readout */
-  .rail { position: fixed; right: 22px; top: 50%; transform: translateY(-50%); z-index: 3; display: flex; flex-direction: column; align-items: flex-end; }
-  .rail a { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-height: 30px; padding-left: 12px; text-decoration: none; font: 500 10.5px var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--pn-ink2); }
-  .rail a span { opacity: 0; transition: opacity .25s; }
-  .rail a::after { content: ""; width: 10px; height: 2px; background: currentColor; opacity: .6; transition: width .25s, opacity .25s; }
+  .rail { position: fixed; right: 26px; top: 50%; transform: translateY(-50%); z-index: 3; display: flex; flex-direction: column; align-items: flex-end; }
+  .rail a { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-height: 30px; padding-left: 12px; text-decoration: none; font-size: 12.5px; font-weight: 600; color: var(--pn-ink2); }
+  .rail a span { opacity: 0; transform: translateX(4px); transition: opacity .25s, transform .25s; }
+  .rail a::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .5; transition: transform .25s, opacity .25s; }
   .rail a.on, .rail a:hover { color: var(--pn-ink); }
-  .rail a.on span, .rail a:hover span { opacity: 1; }
-  .rail a.on::after { width: 22px; opacity: 1; }
-  .hud { position: fixed; left: clamp(20px, 4vw, 56px); bottom: 24px; z-index: 3; pointer-events: none; font: 500 10.5px/1.5 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--pn-ink2); }
-  .hud-ticks { display: flex; gap: 4px; margin-bottom: 7px; }
-  .hud-ticks i { width: 18px; height: 3px; background: color-mix(in srgb, var(--pn-ink2) 40%, transparent); transition: background .3s; }
-  .hud-ticks i.on { background: var(--pn-acc); }
+  .rail a.on span, .rail a:hover span { opacity: 1; transform: none; }
+  .rail a.on::after { opacity: 1; transform: scale(1.5); }
+  .hud { position: fixed; left: clamp(24px, 5vw, 72px); bottom: 26px; z-index: 3; pointer-events: none; font-size: 12.5px; line-height: 1.5; color: var(--pn-ink2); }
+  .hud-ticks { display: flex; gap: 4px; margin-bottom: 8px; }
+  .hud-ticks i { width: 22px; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--pn-ink2) 35%, transparent); transition: background .3s; }
+  .hud-ticks i.on { background: var(--pn-ink); }
   .hud-steps li { display: none; } .hud-steps li.on { display: block; }
-  .hud-wx { margin-bottom: 4px; }
-  .cue { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 3; pointer-events: none; font: 500 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--pn-ink); transition: opacity .4s; }
+  .hud-wx { margin-bottom: 2px; font-family: var(--mono); font-size: 11.5px; }
+  .cue { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 3; pointer-events: none; padding: 7px 14px; border-radius: 999px; background: var(--pn-bg); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 12.5px; font-weight: 600; color: var(--pn-ink); transition: opacity .4s; }
   body:not([data-st="0"]) .cue, body.loading .cue, body.loading .hud, body.loading .rail, body.past-end .hud, body.past-end .rail, body.past-end .cue { opacity: 0; pointer-events: none; }
   body.no3d .hud, body.no3d .cue { display: none; }
-  @media (max-height: 640px) and (min-width: 761px) { .panel { padding: 18px 22px 20px; } .panel h2, .panel h1 { margin-top: 12px; } .rows li, .proj a { padding: 7px 0; } }
+  @media (max-height: 820px) and (min-width: 761px) { .rows li.x { display: none; } }
+  @media (max-height: 700px) and (min-width: 761px) { .st { padding-top: 76px; padding-bottom: 28px; } .panel .lead, .proj span span { font-size: .875rem; } .rows li, .proj a { padding: 7px 0; } .pbtns { margin-top: 14px; } }
 
-  /* phones and portrait tablets: the 3D on top, the panel as a sheet at the bottom of each station */
+  /* phones and portrait tablets: the scene fills the screen; the text sits at the bottom over a soft scrim */
   @media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
-    html:has(body[data-page="home"]) { scroll-snap-type: y proximity; }
-    .st, .st[data-side="right"] { align-items: flex-end; justify-content: center; padding: 0 12px 14px; }
-    .panel { width: 100%; max-width: 620px; padding: 16px 18px 18px; }
-    .panel h1 { font-size: clamp(1.45rem, 6vw, 2rem); }
-    .panel h2 { font-size: clamp(1.45rem, 6.2vw, 2rem); margin: 14px 0 6px; }
-    .rail { display: none; }
-    .hud { top: 76px; bottom: auto; left: 16px; }
-    .hud-ticks i { width: 12px; }
+    .scrim.l, .scrim.r { display: none; }
+    body:not(.loading):not(.past-end):not(.no3d) .scrim.b { opacity: 1; }
+    .st, .st[data-side="right"] { align-items: flex-end; justify-content: flex-start; padding: 0 20px calc(22px + env(safe-area-inset-bottom)); }
+    .panel { width: 100%; max-width: 560px; }
+    .panel h1 { font-size: clamp(1.5rem, 6.6vw, 2rem); margin-bottom: 8px; }
+    .panel h2 { font-size: clamp(1.4rem, 6vw, 1.8rem); margin-bottom: 8px; }
+    .panel p, .panel .lead { font-size: .9375rem; line-height: 1.5; }
+    .rail, .cue { display: none; }
+    .hud { top: calc(64px + env(safe-area-inset-top)); bottom: auto; left: 20px; }
+    .hud-ticks i { width: 14px; }
     .hud-wx { display: none; }
-    .cue { display: none; }
-    .co-box { max-width: 200px; padding: 5px 10px 6px; } .co-box b { font-size: 19px; } .co-box span { font-size: 9.5px; }
+    .co-box { max-width: 190px; padding: 6px 10px 7px; } .co-box b { font-size: 15px; } .co-box span { font-size: 12px; }
   }
   @media (max-width: 760px) {
+    .hud { display: none; }
     .x { display: none !important; }
-    .pbtns .pbtn { flex: 1 1 40%; }
-    .proj a { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 9px 0; }
-    .proj img { width: 72px; height: 54px; }
-    .rows li { padding: 9px 0; } .rows em { max-width: 8.5rem; }
-    .avail { margin-top: 12px; padding: 10px 12px; }
-    .route { margin-top: 16px; }
+    .rows li:nth-child(n+4) { display: none; }
+    .pbtns { gap: 8px 18px; margin-top: 16px; }
+    .pbtn { min-height: 42px; font-size: .9063rem; }
+    .pbtn.primary { padding: 0 18px; }
+    .rows li, .proj a, .skills div { padding: 8px 0; }
+    .rows li { grid-template-columns: minmax(0, 1fr); }
+    .rows em { grid-column: 1; grid-row: auto; text-align: left; max-width: none; font-size: .8125rem; }
+    .rows span:not(.new) { font-size: .8125rem; }
+    .proj a { grid-template-columns: 60px minmax(0, 1fr); gap: 12px; }
+    .proj img { width: 60px; height: 45px; border-radius: 5px; }
+    .proj span span { font-size: .8125rem; }
+    .route { margin-top: 14px; }
+    .avail { font-size: .875rem !important; margin-top: 10px; }
   }
-  @media (max-width: 380px) { .panel { padding: 14px 14px 16px; } .kick { font-size: 10px; } .rows em { max-width: 7rem; font-size: .8125rem; } }
-  /* phones: no build readout (the panel can reach the top); short phones keep headings, key facts and buttons */
-  @media (max-width: 760px) { .hud { display: none; } }
-  @media (max-width: 760px) and (max-height: 760px) {
-    .panel > p:not(.kick):not(.avail):not(.pitch-now), .rows span, .proj a > span > span { display: none; }
-    .panel h1 { font-size: 1.3rem; margin-top: 10px; } .panel h2 { font-size: 1.35rem; margin: 10px 0 4px; }
-    .avail { font-size: .8125rem !important; } .pbtns { margin-top: 12px; } .pitch { margin-top: 10px; } .pitch button { min-height: 48px; }
-    .rows li { padding: 7px 0; } .proj a { padding: 6px 0; } .skills div { padding: 7px 0; } .route { margin-top: 10px; }
+  @media (max-width: 380px) { .st, .st[data-side="right"] { padding-left: 16px; padding-right: 16px; } }
+  /* short phones: headings, key facts and the way on */
+  @media (max-width: 760px) and (max-height: 740px) {
+    .panel > p:not(.avail):not(.minor), .rows span:not(.new), .proj span span { display: none; }
+    .panel h1 { font-size: 1.4rem; } .panel h2 { font-size: 1.35rem; }
+    .rows li, .proj a, .skills div { padding: 6px 0; } .pbtns { margin-top: 12px; }
+    .rows li:nth-child(n+4) { display: none; }
   }
-  @media (prefers-reduced-motion: reduce) { .panel { transition: opacity .3s; } .js .st:not(.in) .panel, body.loading .st .panel { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .panel { transition: opacity .3s; } .js .st:not(.cur) .panel, body.loading .st .panel { transform: none; } }
   html:not(.js) .panel { opacity: 1 !important; transform: none !important; }
 </style>
 </head>
-<body class="loading" data-page="home" data-st="0">
+<body class="loading" data-page="home" data-st="0" data-side="left">
 <div id="cover" role="dialog" aria-label="Welcome">
   <canvas id="veil" aria-hidden="true"></canvas>
   <canvas id="flow" aria-hidden="true"></canvas>
@@ -265,6 +279,7 @@
     <li><a href="life.html">Life</a></li>
     <li><a href="resume.html">Resume</a></li>
     <li><a href="coursework.html">Coursework</a></li>
+    <li class="nav-office"><a href="laptop.html">My office in 3D</a></li>
   </ul></nav>
   <div class="bar-tools">
     <div class="bar-social">
@@ -280,25 +295,25 @@
 <!-- /shell:header -->
 
 <canvas id="tunnel" aria-hidden="true"></canvas>
+<div class="lens" aria-hidden="true"></div>
+<div class="scrim l" aria-hidden="true"></div><div class="scrim r" aria-hidden="true"></div><div class="scrim b" aria-hidden="true"></div>
 <div class="callouts" aria-hidden="true">
-  <div class="co" data-st="1" data-anchor="drive"><i class="co-line"></i><i class="co-dot"></i><div class="co-box"><b>150+</b><span>Members on the team I captain</span></div></div>
-  <div class="co" data-st="2" data-anchor="generator"><i class="co-line"></i><i class="co-dot"></i><div class="co-box"><b>Our drivetrain</b><span>Generator, belt drive and brake</span></div></div>
+  <div class="co" data-st="1" data-anchor="drive"><i class="co-line"></i><i class="co-dot"></i><div class="co-box"><b>150+ members</b><span>On the team I captain</span></div></div>
+  <div class="co" data-st="2" data-anchor="swash"><i class="co-line"></i><i class="co-dot"></i><div class="co-box"><span class="new">New</span><b>Active pitch control</b><span>A swashplate tilts each blade through every turn</span></div></div>
   <div class="co" data-st="3" data-anchor="nozzle"><i class="co-line"></i><i class="co-dot"></i><div class="co-box"><b>Delft, July 2026</b><span>Where this turbine was tested</span></div></div>
   <div class="co" data-st="4" data-anchor="blade"><i class="co-line"></i><i class="co-dot"></i><div class="co-box"><b>1st of 270+</b><span>Junior design winner, 2026</span></div></div>
-  <div class="co" data-st="5" data-anchor="swash"><i class="co-line"></i><i class="co-dot"></i><div class="co-box"><b>New</b><span>Swashplate and push rods</span></div></div>
-  <div class="co" data-st="6" data-anchor="rotor"><i class="co-line"></i><i class="co-dot"></i><div class="co-box"><b>Running</b><span>At Toronto's live wind speed</span></div></div>
+  <div class="co" data-st="5" data-anchor="rotor"><i class="co-line"></i><i class="co-dot"></i><div class="co-box"><b>Running</b><span>At Toronto's live wind speed, blades pitching</span></div></div>
 </div>
 <div class="hud" aria-hidden="true">
   <p class="hud-wx" id="hud-wx" data-no-i18n></p>
-  <div class="hud-ticks"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="hud-ticks"><i></i><i></i><i></i><i></i><i></i></div>
   <ol class="hud-steps" id="hud-steps">
-    <li class="on">Build 0 of 6: parts on pallets</li>
-    <li>Build 1 of 6: the stand</li>
-    <li>Build 2 of 6: the drivetrain</li>
-    <li>Build 3 of 6: the rotor frame</li>
-    <li>Build 4 of 6: the blades</li>
-    <li>Build 5 of 6: the cover</li>
-    <li>Build 6 of 6: wind on</li>
+    <li class="on">Parts on pallets</li>
+    <li>The stand and drivetrain</li>
+    <li>The rotor frame and new pitch system</li>
+    <li>The three blades</li>
+    <li>The cover</li>
+    <li>Wind on</li>
   </ol>
 </div>
 <p class="cue" aria-hidden="true">Scroll to build the turbine</p>
@@ -308,17 +323,15 @@
   <a href="#projects"><span>Projects</span></a>
   <a href="#story"><span>Story</span></a>
   <a href="#resume"><span>Resume</span></a>
-  <a href="#pitch"><span>New</span></a>
   <a href="#contact"><span>Contact</span></a>
 </nav>
 
 <main id="main" class="stations">
 
-  <section class="st cur in" id="welcome" data-side="left" aria-label="Welcome">
+  <section class="st cur" id="welcome" data-side="left" aria-label="Welcome">
     <div class="panel">
-      <p class="kick"><span>00 / 06 <b>Welcome</b></span><span class="x">Mechanical Engineering</span></p>
       <h1>I design things that move, from wind turbines and robots to the business that gets them built.</h1>
-      <p class="lead">Mechanical Engineering student at the University of Toronto. Behind this page is my design team's wind turbine; scroll to watch it go together.</p>
+      <p class="lead">Mechanical Engineering at the University of Toronto. Behind this page is my design team's wind turbine in the tunnel at Delft; scroll to watch it go together.</p>
       <p class="avail"><i aria-hidden="true"></i><span><b>Open to an internship or co-op</b> from May to August 2027, and a 12 to 16 month Professional Experience Year from May 2028.</span></p>
       <div class="pbtns"><a class="pbtn primary" href="resume.html#request">Request my resume</a><a class="pbtn" href="#experience">See my work</a></div>
     </div>
@@ -326,13 +339,12 @@
 
   <section class="st" id="experience" data-side="left" aria-label="Experience">
     <div class="panel">
-      <p class="kick"><span>01 / 06 <b>Experience</b></span><span class="x">Most impact first</span></p>
       <h2>Experience</h2>
       <ol class="rows">
-        <li><b>Team Captain</b><span>University of Toronto Wind Turbine Design Team</span><em>150+ members, $50K+ budget</em></li>
-        <li><b>Undergraduate Researcher</b><span>Hub for Advancing Buildings</span><em>Reinforcement learning, summer 2026</em></li>
-        <li><b>Consulting Engineering Projects Director</b><span>Engineering Students Consulting Association</span><em>Seven-person software team</em></li>
-        <li><b>Vice President of Competitions</b><span>Ontario Engineering Competition 2028</span><em>350+ students, 19 universities</em></li>
+        <li><b>Team Captain</b><span>University of Toronto Wind Turbine Design Team</span><span class="new">New: introduced active pitch control</span><em>150+ members, $50K+ budget</em></li>
+        <li><b>Undergraduate Researcher</b><span>Hub for Advancing Buildings</span><em>Reinforcement learning</em></li>
+        <li><b>Consulting Projects Director</b><span>Engineering Students Consulting Association</span><em>Seven-person software team</em></li>
+        <li><b>VP of Competitions</b><span>Ontario Engineering Competition 2028</span><em>350+ students, 19 universities</em></li>
         <li class="x"><b>Founder and Owner</b><span>SnowScape Landscaping, Calgary</span><em>100+ clients, crew of 10+</em></li>
       </ol>
       <div class="pbtns"><a class="pbtn primary" href="experience.html">Every role in full</a></div>
@@ -341,12 +353,10 @@
 
   <section class="st" id="projects" data-side="right" aria-label="Projects">
     <div class="panel">
-      <p class="kick"><span>02 / 06 <b>Projects</b></span><span class="x">Built and tested</span></p>
       <h2>Projects</h2>
-      <p class="x">Three to start with. Each has a full write-up.</p>
       <div class="proj">
-        <a href="projects.html#vawt"><img src="projects/vawt-delft-tunnel-600.webp" width="600" height="800" alt="" loading="lazy" decoding="async" /><span><b>Vertical-axis wind turbine</b><span>Built with my team and tested in the wind tunnel at Delft: usable power from 4 m/s.</span></span></a>
-        <a href="projects.html#gearbox"><img class="fit" src="projects/gearbox-600.webp" width="600" height="493" alt="" loading="lazy" decoding="async" /><span><b>Interchangeable-ratio gearbox</b><span>Three ratios from one cassette swap. Try the live 3D model.</span></span></a>
+        <a href="projects.html#vawt"><img src="projects/vawt-delft-tunnel-600.webp" width="600" height="800" alt="" loading="lazy" decoding="async" /><span><b>Vertical-axis wind turbine</b><span>Built with my team and tested at Delft: usable power from 4 m/s.</span><span class="new">New: active pitch control</span></span></a>
+        <a href="projects.html#gearbox"><img class="fit" src="projects/gearbox-600.webp" width="600" height="493" alt="" loading="lazy" decoding="async" /><span><b>Interchangeable-ratio gearbox</b><span>Three ratios from one cassette swap, with a live 3D model.</span></span></a>
         <a href="projects.html#ski-assist"><img class="fit" src="projects/ski-assist-1.webp" width="939" height="193" alt="" loading="lazy" decoding="async" /><span><b>Motorized ski-assist device</b><span>From eighty concepts, my paddle-wheel design ranked first.</span></span></a>
       </div>
       <div class="pbtns"><a class="pbtn primary" href="projects.html">All nine projects</a><a class="pbtn x" href="robot-sim.html">Robotic arm simulator</a></div>
@@ -355,13 +365,12 @@
 
   <section class="st" id="story" data-side="left" aria-label="Story">
     <div class="panel">
-      <p class="kick"><span>03 / 06 <b>Story</b></span><span class="x">2022 to now</span></p>
       <h2>From Calgary to a wind tunnel in Delft</h2>
       <p>A landscaping business at fourteen, engineering in Toronto, and a turbine contest in the Netherlands.</p>
       <ol class="route">
-        <li><b>Calgary</b><span>2022 SnowScape</span></li>
-        <li><b>Toronto</b><span>2025 University</span></li>
-        <li><b>Delft</b><span>2026 Wind tunnel</span></li>
+        <li><b>Calgary</b><span>2022, SnowScape</span></li>
+        <li><b>Toronto</b><span>2025, university</span></li>
+        <li><b>Delft</b><span>2026, wind tunnel</span></li>
       </ol>
       <div class="pbtns"><a class="pbtn primary" href="story.html">Follow the wind in 3D</a><a class="pbtn" href="life.html">Life outside engineering</a></div>
     </div>
@@ -369,7 +378,6 @@
 
   <section class="st" id="resume" data-side="right" aria-label="Resume">
     <div class="panel">
-      <p class="kick"><span>04 / 06 <b>Resume</b></span><span class="x">Skills</span></p>
       <h2>Resume</h2>
       <p>Mechanical Engineering, with minors in robotics, engineering business and advanced manufacturing.</p>
       <dl class="skills">
@@ -381,25 +389,8 @@
     </div>
   </section>
 
-  <section class="st" id="pitch" data-side="right" aria-label="New: active pitch control">
-    <div class="panel">
-      <p class="kick"><span>05 / 06 <b class="new">New</b></span><span class="x">2026 to 2027 turbine</span></p>
-      <h2>Active pitch control</h2>
-      <p>A swashplate tilts each blade through every turn, so it meets the wind at a better angle on both sides: more power, and an easier start in light wind.</p>
-      <div class="pitch" role="group" aria-label="Blade pitch">
-        <button type="button" data-mode="fixed" aria-pressed="false"><b>Fixed pitch</b><span>Delft 2026</span></button>
-        <button type="button" data-mode="active" aria-pressed="true"><b>Active pitch</b><span>New</span></button>
-      </div>
-      <label class="amp" for="amp"><span>Pitch range</span><output id="amp-out" for="amp" data-no-i18n>±10°</output></label>
-      <input class="amp-in" id="amp" type="range" min="2" max="15" step="1" value="10" />
-      <p class="pitch-now">Blade 1 pitch now: <b id="pitch-now" data-no-i18n>0.0°</b></p>
-      <p class="credit x">I introduced it as team captain and oversee its development with our pitch control team.</p>
-    </div>
-  </section>
-
   <section class="st" id="contact" data-side="left" aria-label="Contact">
     <div class="panel">
-      <p class="kick"><span>06 / 06 <b>Contact</b></span><span class="x">Wind on</span></p>
       <h2>Let's build something that moves.</h2>
       <p>Email is the quickest way to reach me.</p>
       <a class="mail" href="mailto:info.chenyuli@gmail.com">info.chenyuli@gmail.com</a>
@@ -456,10 +447,10 @@
   // where the visitor is: s = 0 … 6, fractional between stations
   var secs = [].slice.call(document.querySelectorAll('.st')), rail = [].slice.call(document.querySelectorAll('#rail a'));
   var steps = [].slice.call(document.querySelectorAll('#hud-steps li')), ticks = [].slice.call(document.querySelectorAll('.hud-ticks i'));
-  var foot = document.querySelector('.site-foot'), K = [], cur = -1, BUILD = [0, 2, 2, 3, 4, 6, 6];
+  var foot = document.querySelector('.site-foot'), K = [], cur = -1;
   function measure() {
     var y = scrollY;
-    K = secs.map(function (el) { return el.getBoundingClientRect().top + y - 64; });
+    K = secs.map(function (el) { return el.getBoundingClientRect().top + y; });
     update();
   }
   function update() {
@@ -472,7 +463,8 @@
       cur = n; document.body.setAttribute('data-st', n);
       secs.forEach(function (el, k) { el.classList.toggle('cur', k === n); });
       rail.forEach(function (a, k) { a.classList.toggle('on', k === n); if (k === n) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-      var b = BUILD[n]; steps.forEach(function (li, k) { li.classList.toggle('on', k === b); }); ticks.forEach(function (t, k) { t.classList.toggle('on', k < b); });
+      document.body.setAttribute('data-side', secs[n].getAttribute('data-side'));
+      steps.forEach(function (li, k) { li.classList.toggle('on', k === n); }); ticks.forEach(function (t, k) { t.classList.toggle('on', k < n); });
     }
     document.body.classList.toggle('past-end', foot.getBoundingClientRect().top < innerHeight * .45);
   }
@@ -480,26 +472,6 @@
   addEventListener('resize', measure); addEventListener('load', measure);
   if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.getElementById('main'));
   layout();
-
-  // panels arrive as their station comes into view
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('in'); }); }, { threshold: .25 });
-    secs.forEach(function (el) { io.observe(el); });
-  } else secs.forEach(function (el) { el.classList.add('in'); });
-
-  // the pitch control
-  var btns = [].slice.call(document.querySelectorAll('.pitch button')), amp = document.getElementById('amp'), out = document.getElementById('amp-out'), now = document.getElementById('pitch-now');
-  function setPitch(on) {
-    Hm.pitch.on = on; amp.disabled = !on;
-    btns.forEach(function (b) { b.setAttribute('aria-pressed', String((b.getAttribute('data-mode') === 'active') === on)); });
-    if (Hm.redraw) Hm.redraw();
-  }
-  btns.forEach(function (b) { b.addEventListener('click', function () { setPitch(b.getAttribute('data-mode') === 'active'); }); });
-  amp.addEventListener('input', function () { Hm.pitch.amp = +amp.value; out.textContent = '±' + amp.value + '°'; if (Hm.redraw) Hm.redraw(); });
-  setInterval(function () {
-    if (cur !== 5 || document.hidden) return;
-    var v = Hm.pitchNow || 0; now.textContent = (v > 0.05 ? '+' : v < -0.05 ? '−' : '') + Math.abs(v).toFixed(1) + '°';
-  }, 120);
 
   // the live wind in Toronto, under the build readout
   var wx = document.getElementById('hud-wx');
@@ -759,6 +731,6 @@
   requestAnimationFrame(progress);
 })();
 </script>
-<script type="module" src="vawt.js?v=1"></script>
+<script type="module" src="vawt.js?v=2"></script>
 </body>
 </html>

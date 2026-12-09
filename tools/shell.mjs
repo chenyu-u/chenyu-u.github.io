@@ -33,6 +33,7 @@ const header = (page) => `<header class="site-bar" id="bar">
   <a class="site-name" href="index.html">Chenyu Li</a>
   <nav class="site-nav" id="site-nav" aria-label="Pages"><ul>
 ${PAGES.map(([id, href, label]) => `    <li><a href="${href}"${id === page ? ' aria-current="page"' : ''}>${label}</a></li>`).join('\n')}
+    <li class="nav-office"><a href="laptop.html">My office in 3D</a></li>
   </ul></nav>
   <div class="bar-tools">
     ${socialIcons}

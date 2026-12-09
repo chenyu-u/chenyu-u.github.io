@@ -45,7 +45,14 @@
   font-size: .8125rem; font-weight: 700; text-decoration: none; transform: translateX(calc(100% - 38px)); transition: transform .25s ease;
 }
 .office-tab:hover, .office-tab:focus-visible { transform: none; }
-@media (max-width: 860px) { .office-tab { display: none; } }
+/* phones: the office is in the menu; on the home page the tab stays as a small icon on the edge */
+.nav-office { display: none; }
+@media (max-width: 860px) {
+  .nav-office { display: block; }
+  .office-tab { display: none; }
+  body[data-page="home"] .office-tab { display: flex; bottom: auto; top: 38%; padding: .6rem .55rem; transform: none; border-radius: 8px 0 0 8px; }
+  .office-tab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 html.in-office .office-tab { display: none; }
 
 /* ── footer: the one thing to do next, then the rest of the site ── */
