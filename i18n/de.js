@@ -2459,5 +2459,7 @@ window.CL_I18N.de = {
  "Three ratios from one cassette swap, with a live 3D model.": "Drei Übersetzungen durch den Tausch einer Kassette, mit 3D-Modell zum Ausprobieren.",
  "2025, university": "2025, Universität",
  "2026, wind tunnel": "2026, Windkanal",
- "Wind turbine design team members holding the turbine's drivetrain and blades on front campus, with the President of the University of Toronto, the Dean of Engineering and students from other design teams, in front of Convocation Hall and the Toronto skyline": "Mitglieder des Windkraftanlagen-Konstruktionsteams halten Antriebsstrang und Rotorblätter der Anlage auf dem Front Campus, zusammen mit dem Präsidenten der University of Toronto, dem Dekan der Ingenieurwissenschaften und Studierenden anderer Konstruktionsteams, vor der Convocation Hall und der Skyline von Toronto"
+ "Wind turbine design team members holding the turbine's drivetrain and blades on front campus, with the President of the University of Toronto, the Dean of Engineering and students from other design teams, in front of Convocation Hall and the Toronto skyline": "Mitglieder des Windkraftanlagen-Konstruktionsteams halten Antriebsstrang und Rotorblätter der Anlage auf dem Front Campus, zusammen mit dem Präsidenten der University of Toronto, dem Dekan der Ingenieurwissenschaften und Studierenden anderer Konstruktionsteams, vor der Convocation Hall und der Skyline von Toronto",
+ "The cover and new pitch system": "Die Hülle und das neue Pitch-System",
+ "The rotor frame": "Der Rotorrahmen"
 };
