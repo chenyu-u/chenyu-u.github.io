@@ -2440,5 +2440,11 @@ window.CL_I18N.zh = {
  "Let's build something that moves.": "让我们造点会动的东西吧。",
  "Email is the quickest way to reach me.": "发电子邮件是联系我的最快方式。",
  "A self-lighting drawer that turns on when opened and off when closed. An <strong>HC-SR04</strong> ultrasonic sensor measures the drawer's position by timing an echo. The <strong>Arduino</strong> applies a median filter and hysteresis so the light never flickers, and fades a light-emitting diode on and off with <strong>pulse-width modulation</strong>. I designed the drawer and housing in <strong>Autodesk Fusion</strong> computer-aided design software, printed them by <strong>fused deposition modelling</strong>, and wrote the firmware in <strong>Arduino C++</strong>.": "一个开合自带照明功能的抽屉，打开时亮灯，关闭时熄灯。<strong>HC-SR04</strong>超声波传感器通过测量回波时间来检测抽屉的位置。<strong>Arduino</strong>通过应用中值滤波和滞后效应，确保灯光不会闪烁，并利用<strong>脉冲宽度调制</strong>使发光二极管逐渐亮起和熄灭。 我使用<strong>Autodesk Fusion</strong>计算机辅助设计软件设计了抽屉和外壳，通过<strong>熔融沉积建模技术</strong>将其打印出来，并用<strong>Arduino C++</strong>编写了固件。",
- "<b>Open to an internship or co-op</b> from May to August 2027, and a 12 to 16 month Professional Experience Year from May 2028.": "<b>寻求实习或带薪实习（co-op）</b>：2027年5月至8月；2028年5月起可参加12至16个月的专业实习年（Professional Experience Year）。"
+ "<b>Open to an internship or co-op</b> from May to August 2027, and a 12 to 16 month Professional Experience Year from May 2028.": "<b>寻求实习或带薪实习（co-op）</b>：2027年5月至8月；2028年5月起可参加12至16个月的专业实习年（Professional Experience Year）。",
+ "Wind turbine design team members holding the turbine's drivetrain and blades on front campus in front of Convocation Hall, with the President of the University of Toronto and the Dean of Engineering": "风力涡轮机设计团队成员在前校区毕业典礼大厅前，与多伦多大学（多伦多大学）校长及工程学院院长一同手持涡轮机的传动系统和叶片",
+ "With the President of the University of Toronto and the Dean of Engineering at the 2026 Alumni Fest.": "在2026年校友节上与多伦多大学（多伦多大学）校长和工程学院院长合影。",
+ "The turbine in the wind tunnel (photo 2 of 6)": "风洞中的涡轮机（第2张，共6张）",
+ "The turbine's hub assembly (photo 3 of 6)": "涡轮机的轮毂总成（第3张图，共6张）",
+ "Assembling the turbine (photo 4 of 6)": "组装涡轮机（第4张图，共6张）",
+ "The team booth at Alumni Fest (photo 5 of 6)": "校友节上的团队展位（第5张，共6张）"
 };

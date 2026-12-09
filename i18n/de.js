@@ -2435,5 +2435,11 @@ window.CL_I18N.de = {
  "I introduced it as team captain and oversee its development with our pitch control team.": "Ich habe sie als Teamkapitän eingeführt und betreue ihre Entwicklung gemeinsam mit unserem Team für die Blattverstellung.",
  "Wind on": "Wind an",
  "Let's build something that moves.": "Lassen Sie uns etwas bauen, das sich bewegt.",
- "Email is the quickest way to reach me.": "Per E-Mail können Sie mich am schnellsten erreichen."
+ "Email is the quickest way to reach me.": "Per E-Mail können Sie mich am schnellsten erreichen.",
+ "Wind turbine design team members holding the turbine's drivetrain and blades on front campus in front of Convocation Hall, with the President of the University of Toronto and the Dean of Engineering": "Mitglieder des Windkraftanlagen-Entwicklungsteams halten den Antriebsstrang und die Rotorblätter der Anlage auf dem vorderen Campusgelände vor der Convocation Hall in den Händen, zusammen mit dem Präsidenten der University of Toronto und dem Dekan der Fakultät für Ingenieurwissenschaften",
+ "With the President of the University of Toronto and the Dean of Engineering at the 2026 Alumni Fest.": "Zusammen mit dem Präsidenten der University of Toronto und dem Dekan der Fakultät für Ingenieurwissenschaften beim Alumni-Fest 2026.",
+ "The turbine in the wind tunnel (photo 2 of 6)": "Die Turbine im Windkanal (Foto 2 von 6)",
+ "The turbine's hub assembly (photo 3 of 6)": "Die Nabenbaugruppe der Turbine (Foto 3 von 6)",
+ "Assembling the turbine (photo 4 of 6)": "Montage der Turbine (Foto 4 von 6)",
+ "The team booth at Alumni Fest (photo 5 of 6)": "Der Stand des Teams beim Alumni-Fest (Foto 5 von 6)"
 };
