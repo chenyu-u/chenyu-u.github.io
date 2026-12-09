@@ -7,7 +7,7 @@
    belt drive, brake disc), a white centre column with three levels of banded arms, and three
    straight NACA 0018 blades with navy ends. It stands on a test table in front of an open-jet
    wind tunnel and is put together by an overhead crane as the visitor scrolls:
-     0 parts on pallets · 1 stand · 2 drivetrain · 3 rotor frame · 4 three blades · 5 cover · 6 wind on
+     0 parts on pallets · 1 stand · 2 drivetrain · 3 drum cover with the pitch system · 4 rotor frame · 5 three blades · 6 wind on
    "New": the 2026 to 2027 active pitch system, a swashplate that tilts each blade through every turn.
 
    index.html sets window.__home.s (0…6, the station, fractional while scrolling between them),
@@ -415,23 +415,35 @@ const cover = new THREE.Group();
 }
 part('Cover', bake(cover));
 
-/* the new active pitch system: actuators and a fixed lower ring (on the drum), a rotating upper
-   ring, and a push rod from the upper ring to each blade's pitch horn */
-const swash = new THREE.Group(), swashRing = new THREE.Group(), swashTop = new THREE.Group(), rods = [];
+/* the new active pitch system, mounted on the drum's top plate so it goes in with the cover: three linear
+   actuators tilt a non-rotating lower ring; the upper ring turns with the rotor on a bearing. Each blade is
+   driven by a short pushrod up from the upper ring to a bellcrank under the hub, then a control link that runs
+   under the lower arm, parallel to it, out to the pitch horn at the blade root. */
+const swash = new THREE.Group(), swashRing = new THREE.Group(), swashTop = new THREE.Group(), links = [];
 {
-  for (let i = 0; i < 3; i++) { const a = TAU * i / 3 + Math.PI / 6; swash.add(at(mesh(cyl(.007, .007, H.swash - H.drumTop - .01, 10), M.fresh), Math.cos(a) * .07, (H.drumTop + H.swash) / 2, Math.sin(a) * .07)); }
-  swashRing.add(mesh(new THREE.TorusGeometry(.075, .007, 8, 40).rotateX(Math.PI / 2), M.fresh));
-  swashRing.add(mesh(cyl(.075, .075, .006, 32), M.alu));
+  for (let i = 0; i < 3; i++) {
+    const a = TAU * i / 3 + Math.PI / 6, x = Math.cos(a) * .062, z = Math.sin(a) * .062, hgt = H.swash - H.drumTop - .008;
+    swash.add(at(mesh(cyl(.009, .009, hgt * .6, 12), M.black), x, H.drumTop + hgt * .3, z));        // actuator body
+    swash.add(at(mesh(cyl(.004, .004, hgt * .5, 8), M.steel), x, H.drumTop + hgt * .75, z));       // its rod
+    swash.add(at(mesh(box(.02, .006, .02), M.aluDark), x, H.drumTop + .003, z));                    // mount
+  }
+  swashRing.add(mesh(new THREE.TorusGeometry(.072, .006, 8, 40).rotateX(Math.PI / 2), M.fresh));
+  swashRing.add(mesh(cyl(.072, .072, .006, 32), M.alu));
   swashRing.position.y = H.swash; swash.add(swashRing);
-  swashTop.add(mesh(new THREE.TorusGeometry(.082, .005, 8, 40).rotateX(Math.PI / 2), M.alu));
-  swashTop.position.y = H.swash + .012;
-  for (let i = 0; i < 3; i++) { const r = tube(V(0, 0, 0), V(0, 1, 0), .0035, M.fresh, 8); r.userData.keep = true; rods.push(r); scene.add(r); }
-  swash.position.copy(T0); scene.add(swash);
+  swashTop.add(mesh(new THREE.TorusGeometry(.082, .005, 8, 40).rotateX(Math.PI / 2), M.fresh));
+  for (let i = 0; i < 3; i++) { const a = TAU * i / 3; swashTop.add(at(mesh(box(.014, .012, .014), M.aluDark), Math.cos(a) * .082, .008, Math.sin(a) * .082)); }
+  swashTop.position.y = H.swash + .012; swash.add(swashTop);
+  for (let i = 0; i < 3; i++) {
+    const rod = tube(V(0, 0, 0), V(0, 1, 0), .0032, M.fresh, 8), link = tube(V(0, 0, 0), V(0, 1, 0), .003, M.fresh, 8);
+    const crank = mesh(box(.016, .012, .016), M.aluDark), endA = mesh(new THREE.SphereGeometry(.005, 8, 6), M.steel), endB = endA.clone();
+    [rod, link, crank, endA, endB].forEach(m => { m.userData.keep = true; m.castShadow = false; scene.add(m); });
+    links.push({ rod, link, crank, endA, endB });
+  }
 }
+cover.add(swash);
 
 /* the rotor spins round the shaft */
 const rotor = new THREE.Group(); rotor.position.copy(T0); scene.add(rotor);
-rotor.add(swashTop);
 
 /* ══ staging ══ */
 function pallet(x, z, w = 1.2, d = 1.0) {
@@ -455,9 +467,9 @@ const HANG = [.45, .32, .62, .58, .58, .58, .3];
 const gripOf = i => GRIP[i] || V(R, (H.bladeLo + H.bladeHi) / 2, 0);
 function slingEnds(i) {
   if (i === 0) return [V(.04, H.post + .01, 0), V(-.04, H.post + .01, 0)];
-  if (i >= 3 && i <= 5) return [V(R, H.bladeHi - .03, 0), V(R, H.bladeLo + .25, 0)];
+  if (i >= 3 && i <= 5) return [V(R, H.bladeHi + .005, 0)];   // one lifting eye on the blade's top cap, so no sling crosses an arm
   if (i === 2) return [V(0, H.top + .03, 0), ...[0, 1, 2].map(k => V(Math.cos(TAU * k / 3) * .35, H.armHi + .01, Math.sin(TAU * k / 3) * .35))];
-  return [0, 1, 2, 3].map(k => V(Math.cos(TAU * k / 4 + .78) * .09, H.drumTop + .005, Math.sin(TAU * k / 4 + .78) * .09));
+  return [0, 1, 2, 3].map(k => V(Math.cos(TAU * k / 4 + .78) * .108, H.drumTop + .002, Math.sin(TAU * k / 4 + .78) * .108));
 }
 
 /* ══ the overhead crane ══ */
@@ -495,12 +507,24 @@ const slings = new THREE.Group(); scene.add(slings);
 const slingPool = Array.from({ length: 4 }, () => { const s = tube(V(0, 0, 0), V(0, 1, 0), .004, M.sling, 6); s.castShadow = false; slings.add(s); return s; });
 
 /* ══ the build ══ */
-const STEPS = [[0], [1], [2], [3, 4, 5], [6]];
-const PARK = V(1.8, 4.2, 0);
+/* the order a team would really put it together: nothing is ever lowered through a part already in place.
+   stand → drivetrain on the mast → the drum cover (with the pitch actuators and swashplate on its top plate),
+   lowered over the drivetrain → the rotor frame, its shaft dropped through the swashplate into the bearing →
+   the three blades, each lowered outside the arm tips and slid in to its bracket */
+const STEPS = [[0], [1], [6], [2], [3, 4, 5]], ORDER = STEPS.flat();
+const PARK = V(1.8, 4.2, 0), HOOK_CLEAR = 4.3;
 const finalQ = i => new THREE.Quaternion().setFromEuler(new THREE.Euler(0, i >= 3 && i <= 5 ? -TAU * (i - 3) / 3 : 0, 0));
 const qLie = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, Math.PI / 2));
 const _v = V(0, 0, 0), _q = new THREE.Quaternion();
 function setPart(g, grip, pos, q) { g.quaternion.copy(q); g.position.copy(pos).sub(_v.copy(grip).applyQuaternion(q)); }
+const releaseAt = i => T0.clone().add(gripOf(i).clone().applyQuaternion(finalQ(i))).add(V(0, HANG[i], 0));   // where the hook lets go of part i
+function hookTravel(from, to, e) {   // an empty hook: straight up, across above everything, straight down
+  const up = Math.max(from.y, to.y, HOOK_CLEAR), out = V(0, 0, 0);
+  if (e < .3) return out.copy(from).setY(lerp(from.y, up, sm(e / .3)));
+  if (e < .7) { const k = sm((e - .3) / .4); return out.set(lerp(from.x, to.x, k), up, lerp(from.z, to.z, k)); }
+  return out.copy(to).setY(lerp(up, to.y, sm((e - .7) / .3)));
+}
+const F = .22;   // share of each lift spent fetching: the hook travels from the last part to the next
 function placeAll(u) {
   let active = -1, p = 0;
   parts.forEach(pt => { pt.state = 'wait'; });
@@ -509,6 +533,7 @@ function placeAll(u) {
     list.forEach((pi, k) => { const a = (f - k / list.length) * list.length; if (a >= 1) parts[pi].state = 'done'; else if (a > 0) { parts[pi].state = 'lift'; active = pi; p = a; } });
   }
   const hookPos = PARK.clone();
+  if (active < 0 && u >= STEPS.length) hookPos.copy(hookTravel(releaseAt(ORDER[ORDER.length - 1]), PARK, Math.min(1, (u - STEPS.length) / .4)));   // all in: the hook goes home
   parts.forEach((pt, i) => {
     const g = pt.g, parent = pt.state === 'done' && pt.rotor ? rotor : scene;
     if (g.parent !== parent) parent.add(g);
@@ -520,19 +545,22 @@ function placeAll(u) {
     const appr = i >= 3 && i <= 5 ? V(1, 0, 0).applyQuaternion(qF).multiplyScalar(.35) : V(0, 0, 0);
     const above = dropAt.clone().add(appr), clear = 3.6, hang = HANG[i];
     let pos, q = qF;
-    if (p < .16) { hookPos.lerpVectors(PARK, pickAt.clone().add(V(0, hang, 0)), sm(p / .16)); pos = pickAt; q = qW; }
-    else if (p < .4) { const e = sm((p - .16) / .24); pos = pickAt.clone().setY(pickAt.y + e * (clear - pickAt.y)); q = qW.clone().slerp(qF, e); }
-    else if (p < .68) { const e = sm((p - .4) / .28); pos = V(lerp(pickAt.x, above.x, e), clear, lerp(pickAt.z, above.z, e)); }
+    if (p < F) {
+      const k = ORDER.indexOf(i), from = k > 0 ? releaseAt(ORDER[k - 1]) : PARK;
+      hookPos.copy(hookTravel(from, pickAt.clone().add(V(0, hang, 0)), p / F)); pos = pickAt; q = qW;
+    }
+    else if (p < .42) { const e = sm((p - F) / (.42 - F)); pos = pickAt.clone().setY(pickAt.y + e * (clear - pickAt.y)); q = qW.clone().slerp(qF, e); }
+    else if (p < .68) { const e = sm((p - .42) / .26); pos = V(lerp(pickAt.x, above.x, e), clear, lerp(pickAt.z, above.z, e)); }
     else if (p < .9) { const e = sm((p - .68) / .22); pos = above.clone().setY(clear + (above.y - clear) * e); }
     else { pos = above.clone().lerp(dropAt, sm((p - .9) / .1)); }
-    if (p >= .16) hookPos.copy(pos).add(V(0, hang, 0));
+    if (p >= F) hookPos.copy(pos).add(V(0, hang, 0));
     setPart(g, grip, pos, q);
   });
   bridge.position.x = hookPos.x; trolley.position.z = hookPos.z; hook.position.copy(hookPos);
   const top = V(hookPos.x, RUN_Y + .6, hookPos.z), bot = hookPos.clone().add(V(0, .3, 0));
   ropes.forEach((r, k) => { const o = (k - .5) * .06, a = top.clone().add(V(o, 0, 0)), b = bot.clone().add(V(o, 0, 0)); r.position.copy(a).lerp(b, .5); r.scale.y = a.distanceTo(b); });
   slingPool.forEach(s => { s.visible = false; });
-  if (active >= 0 && p >= .16) {
+  if (active >= 0 && p >= F) {
     const g = parts[active].g; g.updateMatrixWorld(true);
     slingEnds(active).forEach((e, k) => {
       if (k >= slingPool.length) return;
@@ -774,8 +802,8 @@ function tick(now) {
   const spinT = reduceMotion ? 0 : windOn * Math.max(.6, Math.min(3, .5 + liveKmh * .07));
   spinV += (spinT - spinV) * (1 - Math.exp(-dt * 1.5));
   spin += spinV * dt; rotor.rotation.y = -spin;
-  // pitch: amplitude eases in and out with the switch
-  const ampT = Hm.pitch.on && uShown > 2.95 ? Hm.pitch.amp : 0;
+  // pitch: on once the blades are in
+  const ampT = Hm.pitch.on && uShown > 4.3 ? Hm.pitch.amp : 0;
   ampShown += (ampT - ampShown) * (1 - Math.exp(-dt * 4));
   const moving = sShown !== sPrev || uShown !== uPrev || spinV > 1e-3 || Math.abs(ampT - ampShown) > .01 || dirty;
   // the wind's pulses always move (that is the scene's life); on weak hardware, at 30 fps while nothing else moves
@@ -784,29 +812,28 @@ function tick(now) {
   air(dt, windOn, t);
   if (uShown !== uPrev || first) { placeAll(Math.min(uShown, 5.999)); shadowDirty = true; }
   // blades pitch through each turn: θ = A sin ψ, ψ the blade's angle round the shaft from downstream
-  const swOn = ampShown > .05 && parts[2].state === 'done';
-  swash.visible = swOn; swashTop.visible = swOn;
   const A = THREE.MathUtils.degToRad(ampShown), tilt = A * .55;
   swashRing.rotation.x = tilt; swashTop.rotation.x = tilt;
-  rotor.updateMatrixWorld(true);
+  rotor.updateMatrixWorld(true); parts[6].g.updateMatrixWorld(true);
   blades.forEach((h, n) => {
-    const pv = h.userData.pivot; h.updateMatrixWorld(true);
+    const pv = h.userData.pivot, ln = links[n], on = parts[3 + n].state === 'done'; h.updateMatrixWorld(true);
     const w = pv.getWorldPosition(_cp), psi = Math.atan2(-(w.z - T0.z), w.x - T0.x);
-    pv.rotation.y = parts[3 + n].state === 'done' ? A * Math.sin(psi) : 0;
-    const rod = rods[n]; rod.visible = swOn && parts[3 + n].state === 'done';
-    if (rod.visible) {
-      pv.updateMatrixWorld(true);
-      const top = h.userData.horn.getWorldPosition(_ct);
-      const rr = .078, bx = Math.cos(psi) * rr, bz = -Math.sin(psi) * rr, by = H.swash + .012 - bz * Math.tan(tilt);
-      const a = V(T0.x + bx, T0.y + by, T0.z + bz), d = top.clone().sub(a);
-      rod.position.copy(a).addScaledVector(d, .5); rod.quaternion.setFromUnitVectors(UP, d.clone().normalize()); rod.scale.y = d.length();
-    }
-    h.userData.horn.visible = swOn;
+    pv.rotation.y = on ? A * Math.sin(psi) : 0;
+    h.userData.horn.visible = on;
+    [ln.rod, ln.link, ln.crank, ln.endA, ln.endB].forEach(m => { m.visible = on; });
+    if (!on) return;
+    pv.updateMatrixWorld(true);
+    const horn = h.userData.horn.getWorldPosition(_ct).clone();
+    const rr = .082, bx = Math.cos(psi) * rr, bz = -Math.sin(psi) * rr, by = H.swash + .02 - bz * Math.tan(tilt);
+    const a = V(T0.x + bx, T0.y + by, T0.z + bz), b = a.clone().add(V(0, .05, 0));      // pushrod: upper ring → bellcrank
+    const place = (m, p, q) => { const d = q.clone().sub(p); m.position.copy(p).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(UP, d.normalize()); m.scale.y = p.distanceTo(q); };
+    place(ln.rod, a, b); place(ln.link, b, horn);
+    ln.crank.position.copy(b); ln.crank.rotation.set(0, -psi, 0); ln.endA.position.copy(b); ln.endB.position.copy(horn);
   });
   Hm.pitchNow = THREE.MathUtils.radToDeg(blades[0].userData.pivot.rotation.y);
 
   // camera between this station's shot and the next
-  const L = Hm.sheet ? SHOT.sheet : SHOT.side, a = L[i], b = L[i + 1];
+  const L = Hm.sheet ? SHOT.sheet : SHOT.side, a = Hm.fixCam || L[i], b = Hm.fixCam || L[i + 1];   // fixCam: a test view
   camera.position.lerpVectors(a.p, b.p, f); _ct.lerpVectors(a.t, b.t, f);
   camera.fov = lerp(a.f, b.f, f); camera.aspect = CW / CH;
   // keep the subject in frame on very tall or very wide screens
