@@ -10,7 +10,7 @@ There is nothing to compile or build.
 
 | File | What it is |
 |---|---|
-| `index.html` | Home: the wind cover, then a full-screen 3D wind turbine (`turbine.js`) with text blocks spread over it; scrolling takes it apart one assembly at a time (blades, hub, nacelle, drivetrain, tower, foundation) and puts it back together |
+| `index.html` | Home: the wind cover, then a full-screen 3D wind tunnel (`vawt.js`): the design team's vertical-axis turbine, assembled by an overhead crane as you scroll through seven stations (welcome, experience, projects, story, resume, new active pitch control with a live control, contact). Wide screens put each panel beside the model; phones and portrait tablets show it as a sheet below. Without WebGL the panels sit over a still (`img/tunnel-*.webp`). |
 | `story.html` | "Follow the wind", the 3D journey from the Rockies to Calgary, Toronto and Delft (`world.js`) |
 | `experience.html` | Every role in full |
 | `projects.html` | Work: all projects, with filters. The gearbox card at the top holds a live 3D SolidWorks model (`cad-viewer.js`) |
