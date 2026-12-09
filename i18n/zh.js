@@ -2465,6 +2465,6 @@ window.CL_I18N.zh = {
  "2025, university": "2025年，大学",
  "2026, wind tunnel": "2026年，风洞",
  "Wind turbine design team members holding the turbine's drivetrain and blades on front campus, with the President of the University of Toronto, the Dean of Engineering and students from other design teams, in front of Convocation Hall and the Toronto skyline": "风力涡轮机设计团队成员在 Front Campus 草坪上手持涡轮机的传动系统和叶片，与多伦多大学校长、工程学院院长及其他设计团队的学生合影，背景是 Convocation Hall（大礼堂）和多伦多天际线",
- "The cover and new pitch system": "封面和新的推介系统",
+ "The cover and new pitch system": "外罩和新的变桨系统",
  "The rotor frame": "转子框架"
 };
