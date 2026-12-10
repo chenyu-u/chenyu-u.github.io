@@ -8,9 +8,9 @@
    levels of banded arms, and three straight NACA 0018 blades. The hall follows the Delft facility:
    tiled floor, acoustic panels, linear lights, the blue nozzle. Smoke from a rake traces the flow.
 
-   index.html loads this module as the reader nears Delft and drives it through window.__tunnel:
+   story.html loads this module as the reader nears Delft and drives it through window.__tunnel:
      op    0…1, how far the tunnel layer has faded in over the landscape (0: nothing is drawn)
-     t     0…n−1, the shot, fractional between the tunnel sections
+     t     0…n−1, the shot (story.html has one tunnel section, so 0)
      sheet true for phone-style layouts (text along the bottom)
    x runs downstream.
 ═══════════════════════════════════════════════════════════════════ */
@@ -628,6 +628,7 @@ const SHOT = {
 const NS = SHOT.side.length - 1;
 
 /* ══ the loop: draws only while the tunnel layer is showing ══ */
+// (more shots above are kept for a longer tunnel sequence; story.html uses the first)
 let dirty = true, shadowDirty = true, tShown = 0, spin = 0, spinV = 0, last = performance.now(), first = true, t = 0;
 let liveKmh = 12;
 if (window.__wx) window.__wx.on(d => { if (d && d.speed != null) liveKmh = d.speed; });

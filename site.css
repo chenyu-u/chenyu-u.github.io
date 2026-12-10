@@ -369,3 +369,6 @@ html[data-theme="dark"] #travel-map .leaflet-tile-pane { filter: invert(1) hue-r
 @media (max-width: 900px) { .cad-card { grid-template-columns: 1fr; } .cad-card .proj-body { max-width: none; } }
 @media (max-width: 480px) { .cad-range input { width: 90px; } }
 @media (prefers-reduced-motion: reduce) { .cad-spin { animation: none; } }
+
+/* rows linked from the home page land below the sticky bar */
+.exp-row, .proj-card, [id] { scroll-margin-top: 84px; }

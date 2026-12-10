@@ -10,8 +10,8 @@ There is nothing to compile or build.
 
 | File | What it is |
 |---|---|
-| `index.html` | Home: the wind cover, then "Follow the wind", the 3D journey from the Rockies to Calgary, Toronto and Delft (`world.js`). It opens on a summary over the Rockies (role, top results, availability, resume). In the Delft chapter a second 3D layer (`tunnel.js`, loaded once the reader reaches Toronto) fades in over the landscape: the design team's vertical-axis turbine running in a model of the Delft open-jet tunnel, in three shots (the tunnel, the rotor, the hub). Its textures are in `tex/` (made by `tools/gentex.py`). Without WebGL the Delft section shows the team's photo from the tunnel. |
-| `story.html` | Redirects to `index.html` (keeps the chapter in the link). |
+| `index.html` | Home, "Things that move": the wind cover, then a gallery with one kinetic mobile (`home.js`), hung like a Calder and turned by Toronto's live wind. Nine modelled pieces, grouped on branches, stand for parts of my work: engineering (turbine team, projects, robotics), leadership (competitions, business), research (buildings) and life (sport, the Follow the Wind story, the 3D office). A catalogue beside it lists the same pieces; picking one brings the camera to it and opens its wall label, and a label's links fly the camera into the piece before the next page opens. Phones see the mobile from the side, with the catalogue as a strip of chips. |
+| `story.html` | "Follow the wind", the 3D journey from the Rockies to Calgary, Toronto and Delft (`world.js`). In Delft the team's turbine runs in a model of the open-jet tunnel (`tunnel.js`, textures in `tex/`, made by `tools/gentex.py`), fading in over the landscape. |
 | `experience.html` | Every role in full |
 | `projects.html` | Work: all projects, with filters. The gearbox card at the top holds a live 3D SolidWorks model (`cad-viewer.js`) |
 | `life.html` | Running (Strava), hobbies, travel map, volunteering |

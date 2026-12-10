@@ -40,7 +40,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const I18N = path.join(ROOT, 'i18n');
 const LANGS = { zh: 'ZH-HANS', de: 'DE' };          // our code → DeepL target_lang
 const PAGES = [
-  'index.html', 'experience.html', 'projects.html', 'life.html', 'resume.html', 'coursework.html', 'laptop.html', 'map.html', 'robot-sim.html',
+  'index.html', 'story.html', 'experience.html', 'projects.html', 'life.html', 'resume.html', 'coursework.html', 'laptop.html', 'map.html', 'robot-sim.html',
   'project-ema-survey.html', 'project-light-drawer.html', 'project-bluetooth-car.html',
 ];
 const args = new Set(process.argv.slice(2));

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   sound.js · the soundtrack for the home page journey
+   sound.js · the soundtrack for story.html
    ─────────────────────────────────────────────────────────────────
    Four recordings in audio/ (rendered offline, see the README note):
      score.mp3   64 s loop: strings and plucked harp in a large hall

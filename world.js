@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   world.js · the 3D world behind the home page (index.html)
+   world.js · the 3D world behind story.html (Follow the Wind)
    ─────────────────────────────────────────────────────────────────
    One continuous landscape laid out west → east, from the Rockies to
    the Dutch coast (the map is in world-terrain.js). A wind current
@@ -39,7 +39,7 @@ async function slice(sceneProgress) {
 STORY.buildProgress = 0;
 const canvas = document.getElementById('world');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const phone = !!(window.__terrain && window.__terrain.phone);   // decided once, in the head of index.html
+const phone = !!(window.__terrain && window.__terrain.phone);   // decided once, in the head of story.html
 const VW = () => document.documentElement.clientWidth, VH = () => document.documentElement.clientHeight;   // the page, not the pinch-zoomed viewport
 
 /* How much the graphics card can take. Integrated graphics (most thin laptops) spend as long smoothing
