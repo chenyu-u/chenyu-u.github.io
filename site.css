@@ -372,3 +372,11 @@ html[data-theme="dark"] #travel-map .leaflet-tile-pane { filter: invert(1) hue-r
 
 /* rows linked from the home page land below the sticky bar */
 .exp-row, .proj-card, [id] { scroll-margin-top: 84px; }
+
+/* photos whose shape is not the frame's sit whole over a soft, blurred fill of themselves (site.js adds
+   .fill and the photo as the frame's background), so every frame looks finished whatever the photo's size */
+.fill { background-size: cover; background-position: center; isolation: isolate; }
+.fill::before { content: ""; position: absolute; inset: -24px; z-index: 0; background: inherit; filter: blur(20px) saturate(1.05) brightness(.82); transform: scale(1.05); pointer-events: none; }
+.fill > img, .fill > a, .fill > .proj-img { position: relative; z-index: 1; }
+.proj-thumbs button.fill { overflow: hidden; position: relative; }
+.fill > img, .fill .proj-img { filter: drop-shadow(0 4px 14px rgba(0,0,0,.18)); }

@@ -3,15 +3,16 @@
 
    The University of Toronto Wind Turbine Design Team's vertical-axis turbine, modelled at real
    scale (metres) from photos of the 2026 turbine at Delft: a square-tube steel stand, a white mast,
-   the blue-taped drivetrain drum (steel and acetal plates on aluminium extrusions, generator,
-   belt drive, brake disc), a white centre column with three levels of banded arms, and three
-   straight NACA 0018 blades with navy ends. It stands on a test table in front of an open-jet
-   wind tunnel and is put together by an overhead crane as the visitor scrolls:
-     0 parts on pallets · 1 stand · 2 drivetrain · 3 drum cover with the pitch system · 4 rotor frame · 5 three blades · 6 wind on
-   "New": the 2026 to 2027 active pitch system, a swashplate that tilts each blade through every turn.
+   the drivetrain (steel and acetal plates on aluminium extrusions, generator, belt drive, brake disc)
+   inside a drum of blue woven tarp with black straps, a stainless shaft with Y-shaped hub plates at
+   three levels of flat striped arms, and three straight, wide blades of white film over ribs with a navy
+   band at mid-height and rounded navy caps (the 2025-26 design cycle). It stands on the blue test table
+   in front of the open-jet wind tunnel, beside the team's hand-painted electrical cabinet, and is put
+   together by an overhead crane as the visitor scrolls:
+     0 parts on pallets · 1 stand · 2 drivetrain · 3 drum cover · 4 rotor frame · 5 three blades · 6 wind on
 
    index.html sets window.__home.s (0…6, the station, fractional while scrolling between them),
-   window.__home.pitch ({ on, amp }) and window.__home.sheet (phone-style layout). x runs downstream.
+   and window.__home.sheet (phone-style layout). x runs downstream.
 ═══════════════════════════════════════════════════════════════════ */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -20,7 +21,6 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const Hm = window.__home = window.__home || {}, S = window.__story || (window.__story = {});
-Hm.pitch = Hm.pitch || { on: true, amp: 10 };
 const canvas = document.getElementById('tunnel');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small = Math.min(innerWidth, innerHeight), phone = small < 500 || (small < 820 && matchMedia('(pointer: coarse)').matches);
@@ -112,7 +112,7 @@ const M = {
   aluDark: std({ color: 0x8E959D, metalness: .9, roughness: .38 }),
   steel: std({ color: 0xB3B8BD, metalness: 1, roughness: .22 }),
   plate: std({ color: 0x5A5F66, metalness: .85, roughness: .4 }),
-  stand: paint(0x3B3F45, { metalness: .5 }),
+  stand: paint(0x8E949A, { metalness: .55 }),   // galvanised grey, as in the photos
   tape: phys({ map: tapeTex, roughness: .32, clearcoat: .7, clearcoatRoughness: .15 }),
   disc: std({ map: discTex, metalness: .55, roughness: .45 }),
   gen: std({ map: labelTex, metalness: .6, roughness: .35 }),
@@ -130,7 +130,7 @@ const M = {
   side: std({ map: T.sideC, normalMap: T.sideN, roughness: .92 }),
   ceiling: std({ color: 0x24282D, roughness: .95 }),
   nozzleBlue: paint(0x2A4F9C, { roughness: 1.45 }),
-  nozzleIn: std({ color: 0x3A3F45, roughness: .85, vertexColors: true }),   // darkening into the contraction
+  nozzleIn: std({ color: 0xD4D7DA, roughness: .8, vertexColors: true }),   // the contraction is light grey inside, darkening deeper in   // darkening into the contraction
   nozzleOut: paint(0x454B53, { side: THREE.BackSide, roughness: 1.5 }),   // the contraction housing, grey sheet as at Delft
   honey: std({ color: 0x15171A, roughness: .9 }),
   wood: std({ map: T.wood, roughness: .82 }),
@@ -143,9 +143,7 @@ const M = {
   orange: std({ color: 0xE0631C, roughness: .6 }),
   shadow: new THREE.MeshBasicMaterial({ map: blobTex, color: 0x000000, transparent: true, opacity: .55, depthWrite: false, fog: false }),
   shadowBox: new THREE.MeshBasicMaterial({ map: boxBlobTex, color: 0x000000, transparent: true, opacity: .6, depthWrite: false, fog: false }),
-  fresh: phys({ color: 0x2A2D31, metalness: .8, roughness: .35, clearcoat: .3 }),   // the pitch hardware: black anodised
   gel: phys({ color: 0xF7F8F6, roughness: .2, clearcoat: 1, clearcoatRoughness: .05 }),   // the blades: new gelcoat, glossy
-  decal: new THREE.MeshStandardMaterial({ transparent: true, roughness: .25, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
 };
 
 const mesh = (geo, mat, cast = true, recv = true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = recv; return m; };
@@ -263,22 +261,29 @@ const noz = new THREE.Group(); hall.add(noz);
 
 /* the test table and the clutter of a working hall */
 {
-  const W = 2.8, D = 2.2, t = new THREE.Group(); hall.add(t);
-  t.add(at(mesh(rbox(W, .06, D, .012), M.tableTop), .2, TABLE_H - .03, 0));
-  t.add(at(mesh(rbox(W - .1, TABLE_H - .06, D - .1, .01), M.tableSide), .2, (TABLE_H - .06) / 2, 0));
-  for (const z of [D / 2 + .005, -D / 2 - .005]) t.add(at(mesh(box(W + .01, .05, .01), M.hazard, false), .2, TABLE_H - .035, z));
-  t.add(at(mesh(rbox(W + .02, .03, .05, .008), M.alu), .2, TABLE_H - .015, D / 2 + .03));   // aluminium edge rail
-  for (const x of [-1.1, 1.5]) for (const z of [-.95, .95]) t.add(at(mesh(cyl(.035, .045, .05, 12), M.rubber), x, .025, z));   // levelling feet
-  blob(.2, 0, W + .7, D + .7, .75, 0, true);
+  const W = 3.2, D = 2.5, t = new THREE.Group(); hall.add(t);
+  t.add(at(mesh(rbox(W, .07, D, .01), M.tableTop), .2, TABLE_H - .035, 0));                      // the painted deck
+  for (const z of [D / 2 + .018, -D / 2 - .018]) t.add(at(mesh(rbox(W + .04, .06, .036, .004), M.alu), .2, TABLE_H - .03, z));   // extrusion along the long edges
+  for (const x of [.2 - W / 2 - .018, .2 + W / 2 + .018]) t.add(at(mesh(rbox(.036, .06, D, .004), M.alu), x, TABLE_H - .03, 0));
+  t.add(at(mesh(box(W - .2, .12, D - .2), M.tableSide), .2, TABLE_H - .13, 0));                    // the steel frame under the deck
+  for (const x of [-1.2, .2, 1.6]) for (const z of [-1.0, 1.0]) {                                     // legs on pads
+    t.add(at(mesh(box(.12, TABLE_H - .19, .12), M.tableSide), x, (TABLE_H - .19) / 2 + .02, z));
+    t.add(at(mesh(box(.3, .02, .3), M.plate), x, .01, z));
+  }
+  blob(.2, 0, W + .5, D + .5, .7, 0, true);
   const lap = new THREE.Group(); lap.add(at(mesh(rbox(.33, .015, .23, .004), M.aluDark), 0, 0, 0));
   const scr = mesh(rbox(.33, .22, .01, .004), M.aluDark); scr.rotation.x = -.35; at(scr, 0, .1, -.12); lap.add(scr);
   const disp = mesh(new THREE.PlaneGeometry(.3, .19), std({ color: 0x0E1A2C, emissive: 0x2E5A9C, emissiveIntensity: .5, roughness: .2 })); disp.rotation.x = -.35; at(disp, 0, .1, -.114); lap.add(disp);
   at(lap, 1.25, TABLE_H + .01, .75); lap.rotation.y = -.6; t.add(lap);
   t.add(at(mesh(rbox(.2, .1, .14, .01), paint(0xE0B04A)), 1.15, TABLE_H + .05, -.8));
-  // wooden crate with a painted lid, as on the team's table at Delft
-  const cr = new THREE.Group(); cr.add(at(mesh(rbox(.5, .3, .36, .008), M.wood), 0, .15, 0));
-  const lid = mesh(rbox(.5, .02, .38, .005), paint(0x2E5CA6)); lid.rotation.z = .5; at(lid, -.3, .34, 0); cr.add(lid);
-  at(cr, -.7, TABLE_H, .7); cr.rotation.y = .4; t.add(cr);
+  // the team's electrical cabinet: a plywood box on casters, painted with a turbine under a starry sky
+  const cab = new THREE.Group(), front = tex('tex/cabinet-front.webp', true); front.wrapS = front.wrapT = THREE.ClampToEdgeWrapping;
+  const ply = std({ map: T.wood, color: 0xF0E2C8, roughness: .7 }), blueTop = std({ color: 0x3550B8, roughness: .6, map: T.wood });
+  cab.add(at(mesh(rbox(.62, .4, .44, .006), ply), 0, .26, 0));
+  cab.add(at(mesh(rbox(.63, .02, .45, .005), blueTop), 0, .47, 0));
+  const fp = mesh(new THREE.PlaneGeometry(.58, .36), std({ map: front, roughness: .55 }), false, true); at(fp, 0, .26, .222); cab.add(fp);
+  for (const x of [-.25, .25]) for (const z of [-.17, .17]) { cab.add(at(mesh(cyl(.035, .035, .025, 16).rotateZ(Math.PI / 2), M.rubber), x, .035, z)); cab.add(at(mesh(box(.05, .02, .05), M.steel), x, .065, z)); }
+  at(cab, -.55, TABLE_H, -.65); cab.rotation.y = .15; t.add(cab);
   // pitot-static probe on its own stand, upstream of the turbine
   const pt = new THREE.Group();
   pt.add(tube(V(0, 0, 0), V(0, 1.55, 0), .011, M.black)); pt.add(tube(V(0, 1.55, 0), V(-.25, 1.55, 0), .005, M.steel));
@@ -300,13 +305,13 @@ const noz = new THREE.Group(); hall.add(noz);
   const reel = new THREE.Group();
   for (const z of [-.12, .12]) reel.add(at(mesh(cyl(.22, .22, .04, 24).rotateX(Math.PI / 2), M.yellow), 0, .24, z));
   reel.add(at(mesh(cyl(.16, .16, .22, 24).rotateX(Math.PI / 2), M.black), 0, .24, 0)); at(reel, 1.6, 0, -2.3); hall.add(reel); blob(1.6, -2.3, .6, .5, .5);
-  const cab = new THREE.CatmullRomCurve3([V(1.6, .02, -2.1), V(1.3, .012, -1.6), V(1.6, .012, -1.3), V(1.45, .012, -1.13)]);
-  hall.add(mesh(new THREE.TubeGeometry(cab, 30, .009, 6), M.black, false));
+  const cable = new THREE.CatmullRomCurve3([V(1.6, .02, -2.1), V(1.3, .012, -1.6), V(1.6, .012, -1.3), V(1.45, .012, -1.13)]);
+  hall.add(mesh(new THREE.TubeGeometry(cable, 30, .009, 6), M.black, false));
 }
 
 /* ══ the turbine ══ heights in metres above the table top */
-const H = { post: .86, mastTop: 1.18, drumTop: 1.36, swash: 1.43, armLo: 1.52, armMid: 1.84, armHi: 2.16, bladeLo: 1.50, bladeHi: 2.18, top: 2.21 };
-const R = .62, CHORD = .10;
+const H = { post: .86, mastTop: 1.18, drumTop: 1.36, armLo: 1.52, armMid: 1.84, armHi: 2.16, bladeLo: 1.50, bladeHi: 2.18, top: 2.21 };
+const R = .62, CHORD = .15;   // the 2025-26 blades are wide: about two-thirds of the drum's diameter
 const parts = [];
 const part = (name, g, rotor = false) => { g.userData.name = name; parts.push({ name, g, rotor }); return g; };
 
@@ -366,101 +371,107 @@ const drive = new THREE.Group();
 }
 part('Drivetrain', bake(drive));
 
-// 3 · rotor frame: shaft, the white centre column, aluminium hub plates and nine banded arms
+// 3 · rotor frame, as built: a stainless shaft up the middle, a Y-shaped aluminium hub plate pair at each of
+// three levels, and nine flat white arms with black stripes
 const frame = new THREE.Group();
+function yPlate(r, w) {   // three rounded lobes round a centre, like the hubs in the photos
+  const sh = new THREE.Shape();
+  for (let i = 0; i < 3; i++) {
+    const a = TAU * i / 3, b = a + TAU / 6, c = Math.cos, n = Math.sin;
+    const p0 = [c(a - .32) * w, n(a - .32) * w], p1 = [c(a) * r, n(a) * r], p2 = [c(a + .32) * w, n(a + .32) * w], q = [c(b) * w * .62, n(b) * w * .62];
+    if (i === 0) sh.moveTo(...p0); else sh.lineTo(...p0);
+    sh.quadraticCurveTo(c(a - .12) * r * 1.02, n(a - .12) * r * 1.02, ...p1);
+    sh.quadraticCurveTo(c(a + .12) * r * 1.02, n(a + .12) * r * 1.02, ...p2);
+    sh.quadraticCurveTo(...q, c(b + TAU / 6 - .32) * w, n(b + TAU / 6 - .32) * w);
+  }
+  const g = new THREE.ExtrudeGeometry(sh, { depth: .006, bevelEnabled: true, bevelThickness: .001, bevelSize: .001, bevelSegments: 1, curveSegments: 8 });
+  g.rotateX(-Math.PI / 2); return g;
+}
 {
-  frame.add(at(mesh(cyl(.012, .012, H.armLo - H.drumTop, 16), M.steel), 0, (H.drumTop + H.armLo) / 2 + .02, 0));
-  frame.add(at(mesh(box(.07, H.top - H.armLo + .03, .07), M.white), 0, (H.armLo + H.top) / 2 - .015, 0));
-  const L = R - .05, g = airfoil(.072, .15, L, .0015);
-  g.applyMatrix4(new THREE.Matrix4().set(0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1)); g.translate(.04, 0, 0);   // span out along x, chord flat along z
-  const band = box(.008, .0122, .078);
+  frame.add(at(mesh(cyl(.0125, .0125, H.top - H.drumTop + .01, 20), M.steel), 0, (H.drumTop + H.top) / 2 + .01, 0));
+  const L = R - .05, g = airfoil(.072, .12, L, .0012);
+  g.applyMatrix4(new THREE.Matrix4().set(0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1)); g.translate(.05, 0, 0);   // span out along x, chord flat along z
+  const band = box(.009, .0102, .078), yp = yPlate(.105, .032);
   for (const y of [H.armLo, H.armMid, H.armHi]) {
-    const pl = mesh(box(.12, .008, .12), M.alu); at(pl, 0, y + .012, 0); pl.rotation.y = .1; frame.add(pl);
-    frame.add(at(mesh(box(.12, .008, .12), M.alu), 0, y - .012, 0));
+    for (const dy of [.008, -.014]) frame.add(at(mesh(yp, M.alu), 0, y + dy, 0));
+    frame.add(at(mesh(cyl(.02, .02, .03, 20), M.aluDark), 0, y, 0));        // shaft collar
     for (let i = 0; i < 3; i++) {
       const a = TAU * i / 3, arm = new THREE.Group(); arm.rotation.y = -a; arm.position.y = y;
       arm.add(mesh(g, M.composite));
-      for (let k = 1; k <= 4; k++) arm.add(at(mesh(band, M.black, false), .04 + L * k / 5, 0, 0));
-      arm.add(at(mesh(box(.04, .03, .05), M.alu), R - .02, 0, 0));
+      for (let k = 1; k <= 4; k++) { const bd = mesh(band, M.black, false); bd.rotation.y = .5; at(bd, .05 + L * k / 5, 0, 0); arm.add(bd); }   // diagonal stripes
+      for (const x of [.06, .09]) arm.add(at(mesh(cyl(.004, .004, .026, 8), M.steel, false), x, 0, 0));   // bolts through the hub
       frame.add(arm);
     }
   }
-  frame.add(at(mesh(cyl(.03, .02, .03, 20), M.aluDark), 0, H.top + .01, 0));
+  frame.add(at(mesh(cyl(.016, .016, .02, 20), M.aluDark), 0, H.top + .01, 0));
 }
 part('Rotor frame', bake(frame), true);
 
-// 4 · three blades, new: gloss-white composite with rounded navy tip caps, aluminium clamps where each arm
-// meets the blade, a pivot at the quarter chord, a pitch horn at the root and the team's name on the outer face.
-// holder (azimuth) → pivot (pitch axis at the quarter chord) → blade
-const decalTex = canvasTex(64, 512, (g, w, h) => {
-  g.clearRect(0, 0, w, h); g.save(); g.translate(w / 2, h / 2); g.rotate(-Math.PI / 2);
-  g.fillStyle = '#1A2B5C'; g.font = '700 40px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('UTWIND', 0, 0);
-  g.fillRect(-150, 26, 300, 4); g.restore();
+// 4 · three blades, as built for 2025-26: two spans of white film over ribs and a spar, joined at mid-height
+// by a navy band, with rounded navy caps at both ends; each arm ends in an aluminium fitting at the blade
+// holder (azimuth) → pivot (the quarter chord) → blade
+const filmTex = canvasTex(256, 512, (g, w, h) => {   // the covering film: faint ribs and the spar showing through
+  g.fillStyle = '#EEF0F1'; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += h / 9) { g.fillStyle = 'rgba(120,128,138,.16)'; g.fillRect(0, y, w, 3); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(0, y + 3, w, 2); }
+  for (const x of [.28, .62]) { g.fillStyle = 'rgba(120,128,138,.12)'; g.fillRect(x * w, 0, 5, h); }
+  for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .25})`; g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 3, 1); }
 });
-M.decal.map = decalTex;
+filmTex.wrapS = filmTex.wrapT = THREE.RepeatWrapping;
+M.film = phys({ map: filmTex, roughness: .28, clearcoat: .8, clearcoatRoughness: .12, sheen: .3, sheenColor: 0xffffff });
 const blades = [];
 {
-  const span = H.bladeHi - H.bladeLo, cap = .045, bt = .006, segs = lite ? 28 : 48;
+  const span = H.bladeHi - H.bladeLo, cap = .04, bt = .008, mid = .03, segs = lite ? 28 : 48;
   const sec = naca(CHORD, .18, segs);
-  const body = new THREE.ExtrudeGeometry(sec, { depth: span - 2 * cap, bevelEnabled: false, curveSegments: 12 }); body.rotateX(-Math.PI / 2);
-  const capG = new THREE.ExtrudeGeometry(sec, { depth: cap - 2 * bt, bevelEnabled: true, bevelThickness: bt, bevelSize: .0035, bevelOffset: -.0004, bevelSegments: lite ? 3 : 5, curveSegments: 12 }); capG.rotateX(-Math.PI / 2);
-  [body, capG].forEach(g => { g.deleteAttribute('normal'); g.computeVertexNormals(); });
-  const clampG = new RoundedBoxGeometry(.004, .034, .058, 2, .0015), boltG = cyl(.0032, .0032, .004, 8).rotateZ(Math.PI / 2);
+  const half = (span - 2 * cap - mid) / 2;
+  const body = new THREE.ExtrudeGeometry(sec, { depth: half, bevelEnabled: false, curveSegments: 12 }); body.rotateX(-Math.PI / 2);
+  const capG = new THREE.ExtrudeGeometry(sec, { depth: cap - 2 * bt, bevelEnabled: true, bevelThickness: bt, bevelSize: .005, bevelOffset: -.0006, bevelSegments: lite ? 3 : 5, curveSegments: 12 }); capG.rotateX(-Math.PI / 2);
+  const midG = new THREE.ExtrudeGeometry(sec, { depth: mid, bevelEnabled: false, curveSegments: 12 }); midG.rotateX(-Math.PI / 2); midG.scale(1.03, 1, 1.06);
+  [body, capG, midG].forEach(g => { g.deleteAttribute('normal'); g.computeVertexNormals(); });
+  const uv = body.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * 4, uv.getY(k) * 1.4);   // film texture across the chord and up the span
   for (let i = 0; i < 3; i++) {
     const holder = new THREE.Group(), pivot = new THREE.Group(), blade = new THREE.Group();
-    blade.add(at(mesh(capG, M.navy), 0, H.bladeLo + bt, 0));
-    blade.add(at(mesh(body, M.gel), 0, H.bladeLo + cap, 0));
-    blade.add(at(mesh(capG, M.navy), 0, H.bladeHi - cap + bt, 0));
+    let y = H.bladeLo;
+    blade.add(at(mesh(capG, M.navy), 0, y + bt, 0)); y += cap;
+    blade.add(at(mesh(body, M.film), 0, y, 0)); y += half;
+    blade.add(at(mesh(midG, M.navy), 0, y, 0)); y += mid;
+    blade.add(at(mesh(body, M.film), 0, y, 0)); y += half;
+    blade.add(at(mesh(capG, M.navy), 0, y + bt, 0));
     blade.rotation.y = Math.PI / 2;                       // chord along the direction of travel; thickness radial
     pivot.add(blade);
-    for (const y of [H.armLo, H.armMid, H.armHi]) for (const sx of [-1, 1]) {   // clamp plates on both faces, two bolts each
-      pivot.add(at(mesh(clampG, M.alu), sx * .0112, y, -.004));
-      for (const z of [-.022, .014]) pivot.add(at(mesh(boltG, M.steel, false), sx * .0138, y, z));
-    }
-    const dec = mesh(new THREE.PlaneGeometry(.026, .2).rotateY(Math.PI / 2), M.decal, false, false); at(dec, .0094, H.bladeHi - .2, -.006); pivot.add(dec);
-    const horn = at(mesh(rbox(.02, .006, .034, .002), M.fresh, false), -.016, H.bladeLo + .012, -.02); horn.userData.keep = true; pivot.add(horn);
+    for (const ya of [H.armLo, H.armMid, H.armHi]) pivot.add(at(mesh(rbox(.03, .024, .05, .004), M.alu), -.02, ya, -.01));   // arm fittings
     bake(pivot);
     pivot.position.x = R; holder.add(pivot);
-    holder.rotation.y = -TAU * i / 3; holder.userData.pivot = pivot; holder.userData.horn = horn;
+    holder.rotation.y = -TAU * i / 3; holder.userData.pivot = pivot;
     blades.push(part('Blade ' + (i + 1), holder, true));
   }
 }
 
-// 5 · the blue-taped drum over the drivetrain
+// 5 · the drum over the drivetrain, as photographed: blue woven tarp on a frame, black straps round the top,
+// middle and bottom and one down the side, a dark steel top plate with a ring of bolts, and the pillow-block
+// bearing the shaft runs in
+const tarpTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#1F4FC0'; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 8) for (let x = 0; x < w; x += 8) {   // the diamond weave
+    const o = (y / 8) % 2 ? 4 : 0; g.fillStyle = `rgba(255,255,255,${.08 + Math.random() * .05})`;
+    g.beginPath(); g.moveTo(x + o, y); g.lineTo(x + o + 4, y + 4); g.lineTo(x + o, y + 8); g.lineTo(x + o - 4, y + 4); g.fill();
+  }
+  for (let i = 0; i < 6; i++) { g.fillStyle = `rgba(0,0,30,${.05 + Math.random() * .08})`; g.fillRect(0, Math.random() * h, w, 6 + Math.random() * 20); }   // creases
+}, [5, 1]);
+M.tarp = phys({ map: tarpTex, roughness: .5, clearcoat: .5, clearcoatRoughness: .3 });
 const cover = new THREE.Group();
 {
-  const c = mesh(new THREE.CylinderGeometry(.113, .113, H.drumTop - H.mastTop - .004, lite ? 24 : 48, 1, true), M.tape); c.material.side = THREE.DoubleSide;
+  const h = H.drumTop - H.mastTop - .004, r = .116;
+  const c = mesh(new THREE.CylinderGeometry(r, r, h, lite ? 32 : 64, 1, true), M.tarp); c.material.side = THREE.DoubleSide;
   at(c, 0, (H.mastTop + H.drumTop) / 2, 0); cover.add(c);
-  for (const y of [H.mastTop + .003, H.drumTop - .003]) cover.add(at(mesh(new THREE.TorusGeometry(.113, .003, 6, 40).rotateX(Math.PI / 2), M.tape), 0, y, 0));
+  for (const y of [H.mastTop + .008, (H.mastTop + H.drumTop) / 2, H.drumTop - .008]) cover.add(at(mesh(cyl(r + .003, r + .003, y === (H.mastTop + H.drumTop) / 2 ? .008 : .016, 48, 1, true), M.black), 0, y, 0));
+  const strap = mesh(box(.022, h, .006), M.black); at(strap, Math.cos(.6) * (r + .002), (H.mastTop + H.drumTop) / 2, Math.sin(.6) * (r + .002)); strap.rotation.y = -.6 + Math.PI / 2; cover.add(strap);
+  cover.add(at(mesh(cyl(r + .004, r + .004, .006, 64), M.plate), 0, H.drumTop + .001, 0));   // the top plate
+  bolts(cover, r - .012, H.drumTop + .006, 10, .005);
+  cover.add(at(mesh(rbox(.075, .03, .05, .006), M.black), 0, H.drumTop + .019, 0));          // pillow-block bearing
+  cover.add(at(mesh(box(.03, .012, .002), M.red, false), 0, H.drumTop + .024, .0255));       // its label
+  for (const x of [-.03, .03]) cover.add(at(mesh(cyl(.006, .006, .012, 6), M.steel, false), x, H.drumTop + .038, 0));
 }
 part('Cover', bake(cover));
-
-/* the new active pitch system, mounted on the drum's top plate so it goes in with the cover: three linear
-   actuators tilt a non-rotating lower ring; the upper ring turns with the rotor on a bearing. Each blade is
-   driven by a short pushrod up from the upper ring to a bellcrank under the hub, then a control link that runs
-   under the lower arm, parallel to it, out to the pitch horn at the blade root. */
-const swash = new THREE.Group(), swashRing = new THREE.Group(), swashTop = new THREE.Group(), links = [];
-{
-  for (let i = 0; i < 3; i++) {
-    const a = TAU * i / 3 + Math.PI / 6, x = Math.cos(a) * .062, z = Math.sin(a) * .062, hgt = H.swash - H.drumTop - .008;
-    swash.add(at(mesh(cyl(.009, .009, hgt * .6, 12), M.black), x, H.drumTop + hgt * .3, z));        // actuator body
-    swash.add(at(mesh(cyl(.004, .004, hgt * .5, 8), M.steel), x, H.drumTop + hgt * .75, z));       // its rod
-    swash.add(at(mesh(box(.02, .006, .02), M.aluDark), x, H.drumTop + .003, z));                    // mount
-  }
-  swashRing.add(mesh(new THREE.TorusGeometry(.072, .006, 8, 40).rotateX(Math.PI / 2), M.fresh));
-  swashRing.add(mesh(cyl(.072, .072, .006, 32), M.alu));
-  swashRing.position.y = H.swash; swash.add(swashRing);
-  swashTop.add(mesh(new THREE.TorusGeometry(.082, .005, 8, 40).rotateX(Math.PI / 2), M.fresh));
-  for (let i = 0; i < 3; i++) { const a = TAU * i / 3; swashTop.add(at(mesh(box(.014, .012, .014), M.aluDark), Math.cos(a) * .082, .008, Math.sin(a) * .082)); }
-  swashTop.position.y = H.swash + .012; swash.add(swashTop);
-  for (let i = 0; i < 3; i++) {
-    const rod = tube(V(0, 0, 0), V(0, 1, 0), .0032, M.fresh, 8), link = tube(V(0, 0, 0), V(0, 1, 0), .003, M.fresh, 8);
-    const crank = mesh(box(.016, .012, .016), M.aluDark), endA = mesh(new THREE.SphereGeometry(.005, 8, 6), M.steel), endB = endA.clone();
-    [rod, link, crank, endA, endB].forEach(m => { m.userData.keep = true; m.castShadow = false; scene.add(m); });
-    links.push({ rod, link, crank, endA, endB });
-  }
-}
-cover.add(swash);
 
 /* the rotor spins round the shaft */
 const rotor = new THREE.Group(); rotor.position.copy(T0); scene.add(rotor);
@@ -528,8 +539,8 @@ const slingPool = Array.from({ length: 4 }, () => { const s = tube(V(0, 0, 0), V
 
 /* ══ the build ══ */
 /* the order a team would really put it together: nothing is ever lowered through a part already in place.
-   stand → drivetrain on the mast → the drum cover (with the pitch actuators and swashplate on its top plate),
-   lowered over the drivetrain → the rotor frame, its shaft dropped through the swashplate into the bearing →
+   stand → drivetrain on the mast → the drum cover, lowered over the drivetrain → the rotor frame, its shaft
+   dropped into the bearing on the drum's top plate →
    the three blades, each lowered outside the arm tips and slid in to its bracket */
 const STEPS = [[0], [1], [6], [2], [3, 4, 5]], ORDER = STEPS.flat();
 const PARK = V(1.8, 4.2, 0), HOOK_CLEAR = 4.3;
@@ -701,7 +712,7 @@ function applyTheme() {
   envK = d ? .22 : .62; scene.traverse(o => { if (o.material && o.material.isMeshStandardMaterial) o.material.envMapIntensity = envK; });
   hemi.intensity = d ? .05 : .22; key.intensity = d ? .3 : 3.2; key.color.set(d ? 0xC9D6EE : 0xffffff);
   spot.intensity = d ? 95 : 0; fill.intensity = d ? .12 : .45;
-  M.floor.color.set(d ? 0x6E737A : 0xA9AEB3); M.wall.color.set(d ? 0x5C6168 : 0x9CA1A7); M.side.color.set(d ? 0x5C6168 : 0x9CA1A7);
+  M.floor.color.set(d ? 0x5C6066 : 0x80868C); M.wall.color.set(d ? 0x3A3E44 : 0x5A5F66); M.side.color.set(d ? 0x3A3E44 : 0x5A5F66);   // Delft's walls are charcoal, its tiles dark grey
   M.ceiling.color.set(d ? 0x101215 : 0x2A2E33); M.roller.color.set(d ? 0x8F959C : 0xFFFFFF);
   LEDS.forEach((l, k) => { l.visible = !d || k % 3 === 1; }); M.led.color.setScalar(d ? 1.6 : 3);
   ribbonMat.uniforms.col.value.set(d ? 0xDDE6F2 : 0xFFFFFF); ribbonMat.uniforms.op.value = d ? .3 : .32; dust.visible = d;
@@ -716,7 +727,7 @@ const SHOT = {
   side: [
     { p: V(5.4, 2.35, 4.9), t: V(-.4, 1.75, .6), f: 40, off: .2 },          // welcome: the hall, the nozzle, the parts on pallets
     { p: V(3.2, 2.2, 3.5), t: V(0, 1.85, .2), f: 38, off: .17 },            // experience: stand and drivetrain going in
-    { p: V(-1.0, 2.25, 1.2), t: V(0, 2.02, 0), f: 36, off: -.2 },           // projects: close on the new swashplate
+    { p: V(-1.0, 2.25, 1.2), t: V(0, 2.02, 0), f: 36, off: -.2 },           // projects: close on the drum and its bearing
     { p: V(1.7, .95, 2.1), t: V(-.15, 2.35, -.1), f: 50, off: .17 },        // story: low, the blades against the nozzle
     { p: V(-3.1, 2.6, 3.5), t: V(.3, 2.25, 0), f: 40, off: -.17 },          // resume: the finished turbine
     { p: V(4.4, 2.0, 3.4), t: V(-.7, 2.1, -.3), f: 38, off: .16 }           // contact: wind on, smoke round the rotor
@@ -758,50 +769,9 @@ function loadPost() {
   }).catch(() => {});
 }
 
-/* ══ callouts: labels in index.html pinned to points on the model ══ */
-const callouts = [].slice.call(document.querySelectorAll('.co')).map(el => ({ el, st: +el.dataset.st, anchor: el.dataset.anchor, box: el.querySelector('.co-box'), dot: el.querySelector('.co-dot'), line: el.querySelector('.co-line'), shown: 0 }));
-const ANCHOR = {
-  drive: () => parts[1].g.localToWorld(V(.1, H.mastTop + .06, .05)),
-  generator: () => parts[1].g.localToWorld(V(.03, H.mastTop + .04, .05)),
-  nozzle: () => V(NOZ_X + .25, NOZ_Y + NOZ_S / 2 + .22, -NOZ_S / 2 + .6),
-  blade: () => parts[4].g.localToWorld(V(R, H.bladeHi - .15, 0)),
-  swash: () => V(T0.x + .06, T0.y + H.swash, T0.z + .07),
-  rotor: () => rotor.localToWorld(V(R * .7, H.armHi, R * .7))
-};
-const _p = V(0, 0, 0);
-function placeCallouts(s, sheet) {
-  const near = Math.round(s), settle = 1 - sm((Math.abs(s - near) - .08) / .2);
-  const panel = document.querySelector('.st.cur .panel'), pr = panel ? panel.getBoundingClientRect() : null, onLeft = !panel || panel.parentNode.getAttribute('data-side') !== 'right';
-  callouts.forEach(c => {
-    let want = c.st === near ? settle : 0;
-    if (c.anchor === 'swash' && !(Hm.pitch.on)) want = 0;
-    c.shown += (want - c.shown) * .25; if (c.shown < .01) c.shown = 0;
-    c.el.style.opacity = c.shown.toFixed(3); c.el.classList.toggle('on', c.shown > .5);
-    if (!c.shown) return;
-    _p.copy(ANCHOR[c.anchor]()).project(camera);
-    const ax = (_p.x + 1) / 2 * CW, ay = (1 - _p.y) / 2 * CH, bw = c.box.offsetWidth, bh = c.box.offsetHeight;
-    let bx, by;
-    if (sheet) {
-      const limit = pr ? pr.top - 16 : CH * .5, hud = document.querySelector('.hud'), hr = hud && hud.getClientRects().length ? hud.getBoundingClientRect() : null, floor = hr && hr.height ? hr.bottom + 10 : 76;
-      bx = Math.max(12, Math.min(CW - bw - 12, ax - bw / 2)); by = Math.max(floor, Math.min(limit - bh, ay - bh - 46));
-      if (limit - bh < floor || ay > limit + 8) { c.el.style.opacity = '0'; return; }   // no room above the sheet: leave the label out
-    } else {
-      const left = onLeft;   // the panel is on the left: put the label between it and the model
-      bx = left ? ax - bw - 46 : ax + 46; by = ay - bh - 34;
-      if (pr && left && bx < pr.right + 16) bx = ax + 46;
-      if (pr && !left && bx + bw > pr.left - 16) bx = ax - bw - 46;
-      bx = Math.max(12, Math.min(CW - bw - 70, bx)); by = Math.max(80, Math.min(CH - bh - 70, by));
-    }
-    const ex = bx + (bx > ax ? 0 : bw), ey = by + bh, dx = ex - ax, dy = ey - ay;
-    c.box.style.transform = `translate(${bx | 0}px,${by | 0}px)`;
-    c.dot.style.transform = `translate(${ax - 5 | 0}px,${ay - 5 | 0}px)`;
-    c.line.style.width = Math.hypot(dx, dy).toFixed(1) + 'px';
-    c.line.style.transform = `translate(${ax}px,${ay}px) rotate(${Math.atan2(dy, dx)}rad)`;
-  });
-}
 
 /* ══ the loop: draws while something moves; the wind keeps it alive once the cover is gone ══ */
-let dirty = true, shadowDirty = true, uShown = 0, sShown = 0, spin = 0, spinV = 0, ampShown = 0, last = performance.now(), first = true, t = 0;
+let dirty = true, shadowDirty = true, uShown = 0, sShown = 0, spin = 0, spinV = 0, last = performance.now(), first = true, t = 0;
 let liveKmh = 12;
 if (window.__wx) window.__wx.on(d => { if (d && d.speed != null) liveKmh = d.speed; });
 let slowFrames = 0, frameN = 0;
@@ -822,35 +792,12 @@ function tick(now) {
   const spinT = reduceMotion ? 0 : windOn * Math.max(.6, Math.min(3, .5 + liveKmh * .07));
   spinV += (spinT - spinV) * (1 - Math.exp(-dt * 1.5));
   spin += spinV * dt; rotor.rotation.y = -spin;
-  // pitch: on once the blades are in
-  const ampT = Hm.pitch.on && uShown > 4.3 ? Hm.pitch.amp : 0;
-  ampShown += (ampT - ampShown) * (1 - Math.exp(-dt * 4));
-  const moving = sShown !== sPrev || uShown !== uPrev || spinV > 1e-3 || Math.abs(ampT - ampShown) > .01 || dirty;
+  const moving = sShown !== sPrev || uShown !== uPrev || spinV > 1e-3 || dirty;
   // the wind's pulses always move (that is the scene's life); on weak hardware, at 30 fps while nothing else moves
   if (!moving && lite && frameN % 2) return;   // dust and smoke drift at 30 fps on weak hardware while nothing else moves
   t += dt;
   air(dt, windOn, t);
   if (uShown !== uPrev || first) { placeAll(Math.min(uShown, 5.999)); shadowDirty = true; }
-  // blades pitch through each turn: θ = A sin ψ, ψ the blade's angle round the shaft from downstream
-  const A = THREE.MathUtils.degToRad(ampShown), tilt = A * .55;
-  swashRing.rotation.x = tilt; swashTop.rotation.x = tilt;
-  rotor.updateMatrixWorld(true); parts[6].g.updateMatrixWorld(true);
-  blades.forEach((h, n) => {
-    const pv = h.userData.pivot, ln = links[n], on = parts[3 + n].state === 'done'; h.updateMatrixWorld(true);
-    const w = pv.getWorldPosition(_cp), psi = Math.atan2(-(w.z - T0.z), w.x - T0.x);
-    pv.rotation.y = on ? A * Math.sin(psi) : 0;
-    h.userData.horn.visible = on;
-    [ln.rod, ln.link, ln.crank, ln.endA, ln.endB].forEach(m => { m.visible = on; });
-    if (!on) return;
-    pv.updateMatrixWorld(true);
-    const horn = h.userData.horn.getWorldPosition(_ct).clone();
-    const rr = .082, bx = Math.cos(psi) * rr, bz = -Math.sin(psi) * rr, by = H.swash + .02 - bz * Math.tan(tilt);
-    const a = V(T0.x + bx, T0.y + by, T0.z + bz), b = a.clone().add(V(0, .05, 0));      // pushrod: upper ring → bellcrank
-    const place = (m, p, q) => { const d = q.clone().sub(p); m.position.copy(p).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(UP, d.normalize()); m.scale.y = p.distanceTo(q); };
-    place(ln.rod, a, b); place(ln.link, b, horn);
-    ln.crank.position.copy(b); ln.crank.rotation.set(0, -psi, 0); ln.endA.position.copy(b); ln.endB.position.copy(horn);
-  });
-  Hm.pitchNow = THREE.MathUtils.radToDeg(blades[0].userData.pivot.rotation.y);
 
   // camera between this station's shot and the next
   const L = Hm.sheet ? SHOT.sheet : SHOT.side, a = Hm.fixCam || L[i], b = Hm.fixCam || L[i + 1];   // fixCam: a test view
@@ -866,7 +813,6 @@ function tick(now) {
 
   if (shadowDirty || (spinV > 1e-3 && frameN % (lite ? 6 : 2) === 0)) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
   if (composer) composer.render(); else renderer.render(scene, camera);
-  placeCallouts(sShown, Hm.sheet);
   // a simple governor: while things move (a frame every vsync), lower the resolution if frames run long
   if (moving && !first && !noGov) {
     if (dt > .03) { if (++slowFrames > 45 && composer) { dropPost(); slowFrames = 0; } else if (slowFrames > 45 && dpr > .75) { dpr = Math.max(.75, dpr - .25); renderer.setPixelRatio(dpr); renderer.setSize(CW, CH, false); slowFrames = 0; } }
@@ -884,4 +830,4 @@ Hm.redraw = () => { dirty = true; };
 size(); applyTheme(); placeAll(0);
 S.buildProgress = .7;
 (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()).then(() => requestAnimationFrame(tick));
-Hm.debug = { renderer, scene, camera, tier, parts, placeAll, blades, swash, info: () => renderer.info };
+Hm.debug = { renderer, scene, camera, tier, parts, placeAll, blades, info: () => renderer.info };

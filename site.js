@@ -189,3 +189,15 @@
     });
   }
 })();
+
+/* frames: a photo that does not match its frame's shape gets a blurred fill of itself behind it (see .fill in site.css) */
+(function () {
+  var sel = 'figure.frame:not(.white) > img, .pic:not(.wide) > .frame > img, .proj-img-wrap:not(.img-contain) > .proj-img, .proj-thumbs button > img';
+  function fit(img) {
+    var box = img.parentNode; if (!img.naturalWidth || !box.clientWidth) return;
+    var a = img.naturalWidth / img.naturalHeight, b = box.clientWidth / box.clientHeight;
+    if (Math.abs(a / b - 1) > .06) { box.style.backgroundImage = 'url("' + (img.currentSrc || img.src) + '")'; box.classList.add('fill'); }
+  }
+  function all() { [].forEach.call(document.querySelectorAll(sel), function (img) { if (img.complete) fit(img); else img.addEventListener('load', function () { fit(img); }, { once: true }); }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', all); else all();
+})();

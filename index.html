@@ -14,24 +14,24 @@
 } }
 </script>
 <link rel="modulepreload" href="./vendor/three/three.module.min.js" />
-<link rel="modulepreload" href="vawt.js?v=4" />
+<link rel="modulepreload" href="vawt.js?v=5" />
 <link rel="modulepreload" href="./vendor/three/addons/loaders/RGBELoader.js" />
 <link rel="modulepreload" href="./vendor/three/addons/geometries/RoundedBoxGeometry.js" />
 <link rel="modulepreload" href="./vendor/three/addons/utils/BufferGeometryUtils.js" />
 <link rel="modulepreload" href="./vendor/three/addons/environments/RoomEnvironment.js" />
 <link rel="preload" href="fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="site.css?v=14" />
+<link rel="stylesheet" href="site.css?v=15" />
 <link rel="stylesheet" href="shell.css?v=9" />
 <link rel="stylesheet" href="site-prefs.css" />
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
 <script src="site-prefs.js?v=2"></script>
 <script src="live-weather.js"></script>
-<script src="site.js?v=11" defer></script>
+<script src="site.js?v=12" defer></script>
 <script>
   /* the cover fills while the page and the 3D wind tunnel load; a reload always starts at the top */
   window.__story = { has3d: false, buildProgress: 0 };
-  window.__home = { s: 0, pitch: { on: true, amp: 10 } };
+  window.__home = { s: 0 };
   try { history.scrollRestoration = 'manual'; if ((performance.getEntriesByType('navigation')[0] || {}).type === 'reload' && location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
 </script>
 <!--
@@ -174,15 +174,6 @@
   .minor { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin-top: 10px; font-size: .875rem; }
   .minor a { color: var(--pn-ink2) !important; text-underline-offset: 4px; }
 
-  /* labels pinned to the model (placed by vawt.js) */
-  .callouts { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-  .co { position: absolute; inset: 0; opacity: 0; }
-  .co-box { position: absolute; left: 0; top: 0; max-width: 230px; padding: 7px 12px 8px; border-radius: 10px; background: var(--pn-bg); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--pn-ink); will-change: transform; box-shadow: 0 6px 24px rgba(0,0,0,.12); }
-  .co-box b { display: block; font-size: 17px; font-weight: 700; letter-spacing: -.015em; line-height: 1.15; }
-  .co-box span { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.35; color: var(--pn-ink2); }
-  .co-dot { position: absolute; left: 0; top: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--pn-ink); box-shadow: 0 0 0 3px var(--pn-bg); }
-  .co-line { position: absolute; left: 0; top: 0; height: 1px; background: var(--pn-ink); opacity: .55; transform-origin: 0 0; }
-  body.no3d .callouts { display: none; }
 
   /* the station rail and the build readout */
   .rail { position: fixed; right: 26px; top: 50%; transform: translateY(-50%); z-index: 3; display: flex; flex-direction: column; align-items: flex-end; }
@@ -217,7 +208,6 @@
     .hud { top: calc(64px + env(safe-area-inset-top)); bottom: auto; left: 20px; }
     .hud-ticks i { width: 14px; }
     .hud-wx { display: none; }
-    .co-box { max-width: 190px; padding: 6px 10px 7px; } .co-box b { font-size: 15px; } .co-box span { font-size: 12px; }
   }
   @media (max-width: 760px) {
     .hud { display: none; }
@@ -291,16 +281,13 @@
 <canvas id="tunnel" aria-hidden="true"></canvas>
 <div class="lens" aria-hidden="true"></div>
 <div class="scrim l" aria-hidden="true"></div><div class="scrim r" aria-hidden="true"></div><div class="scrim b" aria-hidden="true"></div>
-<div class="callouts" aria-hidden="true">
-  <div class="co" data-st="1" data-anchor="drive"><i class="co-line"></i><i class="co-dot"></i><div class="co-box"><b>150+ members</b><span>On the team I captain</span></div></div>
-</div>
 <div class="hud" aria-hidden="true">
   <p class="hud-wx" id="hud-wx" data-no-i18n></p>
   <div class="hud-ticks"><i></i><i></i><i></i><i></i><i></i></div>
   <ol class="hud-steps" id="hud-steps">
     <li class="on">Parts on pallets</li>
     <li>The stand and drivetrain</li>
-    <li>The cover and pitch system</li>
+    <li>The cover</li>
     <li>The rotor frame</li>
     <li>The three blades</li>
     <li>Wind on</li>
@@ -721,6 +708,6 @@
   requestAnimationFrame(progress);
 })();
 </script>
-<script type="module" src="vawt.js?v=4"></script>
+<script type="module" src="vawt.js?v=5"></script>
 </body>
 </html>
