@@ -958,7 +958,7 @@ window.CL_I18N.de = {
  "Jupyter": "Jupyter",
  "Minitab": "Minitab",
  "I have a wide range of expertise, from project management and consulting to engineering analysis and design. On the leadership side, I serve as <strong>Team Captain of the University of Toronto Wind Turbine Design Team</strong> and as one of three <strong>Vice Presidents of Competitions for the 2028 Ontario Engineering Competition</strong>. I have also worked as a <strong>consultant for two student consulting groups</strong>, delivering semester-long engagements for real clients.": "Ich verfüge über ein breites Spektrum an Fachkenntnissen, das von Projektmanagement und Beratung bis hin zu ingenieurtechnischen Analysen und Konstruktionen reicht. Im Bereich der Führungsaufgaben bin ich als <strong>Teamleiter des Windkraftanlagen-Konstruktionsteams der University of Toronto</strong> sowie als einer von drei <strong>Vizepräsidenten für Wettbewerbe im Rahmen des „Ontario Engineering Competition 2028“</strong> tätig. Zudem war ich als <strong>Berater für zwei studentische Beratungsgruppen</strong> tätig und habe dort semesterlange Projekte für echte Kunden durchgeführt.",
- "Team Captain": "Mannschaftskapitän",
+ "Team Captain": "Teamkapitän",
  "I started playing club hockey at six and never really stopped. More than a decade later, I still get out to rip pucks whenever I can, and this year I joined <strong>intramural hockey</strong>, representing the <strong>Faculty of Engineering</strong> against other UofT faculties. I've done plenty of coaching too, both privately and as a volunteer with two U11 teams at Knights Hockey Club through high school, which turned out to be great practice at explaining things clearly and adjusting on the fly.": "Mit sechs Jahren habe ich angefangen, im Verein Eishockey zu spielen, und habe seitdem nie wirklich damit aufgehört. Mehr als ein Jahrzehnt später gehe ich immer noch auf das Eis, um den Puck zu schießen, wann immer ich kann, und dieses Jahr habe ich mich <strong>dem intramuralen Eishockey</strong> angeschlossen, wo ich die <strong>Fakultät für Ingenieurwissenschaften</strong> gegen andere Fakultäten der UofT vertrete. Außerdem habe ich viel als Trainer gearbeitet, sowohl privat als auch ehrenamtlich bei zwei U11-Mannschaften des „Knights Hockey Club“ während meiner gesamten Schulzeit – was sich als hervorragende Übung erwiesen hat, um Dinge klar zu erklären und spontan Anpassungen vorzunehmen.",
  "Oversee the design and integration of the full vertical-axis turbine for the 2026–2027 cycle, leading 150+ members across 6 departments and a 35-person leadership team.": "Leitung der Konstruktion und Integration der kompletten Vertikalachsen-Turbine für den Zyklus 2026–2027 unter der Leitung von mehr als 150 Mitarbeitern in sechs Abteilungen sowie eines 35-köpfigen Führungsteams.",
  "Manage the team's design timeline and $50,000+ operating budget, keeping departments aligned through the design, manufacturing, and competition cycle.": "Verwalten Sie den Zeitplan für die Konstruktion des Teams sowie das Betriebsbudget von über 50.000 US-Dollar und sorgen Sie dafür, dass die Abteilungen während des gesamten Zyklus von Konstruktion, Fertigung und Wettbewerb aufeinander abgestimmt bleiben.",
@@ -1059,7 +1059,7 @@ window.CL_I18N.de = {
  "MEMS Design &amp; Microfabrication": "MEMS-Entwurf und Mikrofabrikation",
  "Research Thesis": "Forschungsarbeit",
  "Minor 02": "Minderjähriger 02",
- "Engineering Business": "Ingenieurwesen",
+ "Engineering Business": "Wirtschaft für Ingenieure",
  "Finance, strategy and the people side of building things.": "Finanzen, Strategie und die menschliche Seite des Aufbaus von Projekten.",
  "1 done · 1 in progress · 6 courses": "1 abgeschlossen · 1 in Bearbeitung · 6 Kurse",
  "Fundamentals of Accounting &amp; Finance": "Grundlagen der Rechnungslegung und Finanzwirtschaft",
@@ -2451,7 +2451,6 @@ window.CL_I18N.de = {
  "The rotor frame and new pitch system": "Der Rotorrahmen und das neue Blattverstellsystem",
  "The three blades": "Die drei Rotorblätter",
  "The cover": "Die Abdeckung",
- "Mechanical Engineering at the University of Toronto. Behind this page is my design team's wind turbine in the tunnel at Delft; scroll to watch it go together.": "Maschinenbau an der University of Toronto. Hinter dieser Seite steht die Windkraftanlage meines Konstruktionsteams im Windkanal in Delft; scrollen Sie, um zu sehen, wie sie zusammengebaut wird.",
  "New: introduced active pitch control": "Neu: aktive Blattverstellung eingeführt",
  "Consulting Projects Director": "Leiter für Beratungsprojekte",
  "VP of Competitions": "Vizepräsident für Wettbewerbe",
@@ -2529,5 +2528,6 @@ window.CL_I18N.de = {
  "The assembled rotor in the workshop at Delft (photo 2 of 7)": "Der zusammengebaute Rotor in der Werkstatt in Delft (Foto 2 von 7)",
  "The drivetrain: generator, brake disc and bearing between steel and acetal plates (photo 3 of 7)": "Der Antriebsstrang: Generator, Bremsscheibe und Lager zwischen Stahl- und Acetalplatten (Foto 3 von 7)",
  "The turbine in the wind tunnel (photo 4 of 7)": "Die Turbine im Windkanal (Foto 4 von 7)",
- "Putting the turbine together at Delft (photo 5 of 7)": "Zusammenbau der Turbine in Delft (Foto 5 von 7)"
+ "Putting the turbine together at Delft (photo 5 of 7)": "Zusammenbau der Turbine in Delft (Foto 5 von 7)",
+ "Second-year Mechanical Engineering student at the University of Toronto, with minors in Mechatronics &amp; Robotics, Engineering Business, and Advanced Manufacturing. I work where design, research and business meet, most recently as the team captain of the UofT Wind Turbine Design Team. Behind this page is our 2025–26 turbine in the wind tunnel at TU Delft. Scroll to watch it assembled part by part and learn about my work and interests, and get in touch to hear more.": "Maschinenbaustudent im zweiten Jahr an der University of Toronto mit Nebenfächern in Mechatronik und Robotik, Wirtschaft für Ingenieure sowie fortschrittlicher Fertigung. Ich arbeite dort, wo Konstruktion, Forschung und Wirtschaft zusammenkommen, zuletzt als Teamkapitän des UofT Wind Turbine Design Team. Hinter dieser Seite steht unsere Turbine aus dem Jahrgang 2025–26 im Windkanal der TU Delft. Scrollen Sie, um zu sehen, wie sie Teil für Teil montiert wird, und um mehr über meine Arbeit und Interessen zu erfahren. Für mehr Details melden Sie sich gern."
 };

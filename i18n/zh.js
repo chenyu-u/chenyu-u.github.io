@@ -1059,7 +1059,7 @@ window.CL_I18N.zh = {
  "MEMS Design &amp; Microfabrication": "MEMS设计与微加工",
  "Research Thesis": "研究论文",
  "Minor 02": "Minor 02",
- "Engineering Business": "工程业务",
+ "Engineering Business": "工程商业",
  "Finance, strategy and the people side of building things.": "财务、战略以及构建事物中的人文层面。",
  "1 done · 1 in progress · 6 courses": "1 门已完成 · 1 门正在学习 · 6 门课程",
  "Fundamentals of Accounting &amp; Finance": "会计与金融基础",
@@ -2456,7 +2456,6 @@ window.CL_I18N.zh = {
  "The rotor frame and new pitch system": "转子框架和新的变桨系统",
  "The three blades": "三片叶片",
  "The cover": "外罩",
- "Mechanical Engineering at the University of Toronto. Behind this page is my design team's wind turbine in the tunnel at Delft; scroll to watch it go together.": "多伦多大学机械工程专业。这个页面背后是我的设计团队在代尔夫特风洞中的风力涡轮机；向下滚动，看它一步步组装起来。",
  "New: introduced active pitch control": "新：引入主动变桨控制",
  "Consulting Projects Director": "咨询项目总监",
  "VP of Competitions": "竞赛副总裁",
@@ -2537,5 +2536,6 @@ window.CL_I18N.zh = {
  "The assembled rotor in the workshop at Delft (photo 2 of 7)": "在代尔夫特车间内组装好的转子（第2张，共7张）",
  "The drivetrain: generator, brake disc and bearing between steel and acetal plates (photo 3 of 7)": "传动系统：发电机、制动盘以及位于钢板与乙缩醛板之间的轴承（第3张图，共7张）",
  "The turbine in the wind tunnel (photo 4 of 7)": "风洞中的涡轮机（第4张，共7张）",
- "Putting the turbine together at Delft (photo 5 of 7)": "在代尔夫特组装涡轮机（第5张，共7张）"
+ "Putting the turbine together at Delft (photo 5 of 7)": "在代尔夫特组装涡轮机（第5张，共7张）",
+ "Second-year Mechanical Engineering student at the University of Toronto, with minors in Mechatronics &amp; Robotics, Engineering Business, and Advanced Manufacturing. I work where design, research and business meet, most recently as the team captain of the UofT Wind Turbine Design Team. Behind this page is our 2025–26 turbine in the wind tunnel at TU Delft. Scroll to watch it assembled part by part and learn about my work and interests, and get in touch to hear more.": "多伦多大学机械工程专业二年级学生，辅修机电一体化与机器人技术、工程商业和先进制造。我的工作横跨设计、研究与商业，最近担任多伦多大学风力涡轮机设计团队队长。这个页面背后是我们 2025–26 年度的涡轮机，正在代尔夫特理工大学的风洞中。向下滚动，看它逐个部件组装起来，了解我的工作与兴趣；欢迎联系我了解更多。"
 };
