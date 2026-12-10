@@ -2532,5 +2532,6 @@ window.CL_I18N.zh = {
  "9 · Life": "9 · 生活",
  "The desk I work at, in 3D": "我工作的书桌，3D版",
  "This site runs on the laptop's screen; open any page from there.": "本网站在笔记本电脑的屏幕上运行；请从那里打开任意页面。",
- "Step into the office": "走进办公室"
+ "Step into the office": "走进办公室",
+ "The cover and pitch system": "掩体与射击系统"
 };
