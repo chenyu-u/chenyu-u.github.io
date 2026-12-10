@@ -42,9 +42,9 @@
 .office-tab {
   position: fixed; right: 0; bottom: 190px; z-index: 55; display: flex; align-items: center; gap: .5rem;
   padding: .55rem .8rem .55rem .7rem; border-radius: 6px 0 0 6px; background: var(--ink); color: var(--paper);
-  font-size: .8125rem; font-weight: 700; text-decoration: none; transform: translateX(calc(100% - 38px)); transition: transform .25s ease;
+  font-size: .875rem; font-weight: 700; text-decoration: none; box-shadow: 0 6px 20px rgba(0,0,0,.18); transition: padding .2s ease, background .2s ease;
 }
-.office-tab:hover, .office-tab:focus-visible { transform: none; }
+.office-tab:hover, .office-tab:focus-visible { padding-right: 1.1rem; background: var(--wind, #1E3765); }   /* always fully visible: icon and label */
 /* phones: the office is in the menu; on the home page the tab stays as a small icon on the edge */
 .nav-office { display: none; }
 @media (max-width: 860px) {

@@ -771,7 +771,7 @@ function loadPost() {
 
 
 /* ══ the loop: draws while something moves; the wind keeps it alive once the cover is gone ══ */
-let dirty = true, shadowDirty = true, uShown = 0, sShown = 0, spin = 0, spinV = 0, last = performance.now(), first = true, t = 0;
+let settling = false, dirty = true, shadowDirty = true, uShown = 0, sShown = 0, spin = 0, spinV = 0, last = performance.now(), first = true, t = 0;
 let liveKmh = 12;
 if (window.__wx) window.__wx.on(d => { if (d && d.speed != null) liveKmh = d.speed; });
 let slowFrames = 0, frameN = 0;
@@ -784,6 +784,7 @@ function tick(now) {
   const s = Math.max(0, Math.min(NS, Hm.s || 0));
   const k = reduceMotion ? 1 : 1 - Math.exp(-dt * 5);
   const sPrev = sShown; sShown += (s - sShown) * k; if (Math.abs(s - sShown) < 1e-4) sShown = s;
+  const lag = Math.abs(s - sShown) > .12; if (lag !== settling) { settling = lag; document.body.classList.toggle('settling', lag); }   // text waits for the crane
   const i = Math.min(NS - 1, Math.floor(sShown)), f = sm(sShown - i);
   const uT = lerp(STATION_U[i], STATION_U[i + 1], sShown - i), uPrev = uShown;
   uShown = uT;

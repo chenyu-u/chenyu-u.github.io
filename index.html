@@ -14,7 +14,7 @@
 } }
 </script>
 <link rel="modulepreload" href="./vendor/three/three.module.min.js" />
-<link rel="modulepreload" href="vawt.js?v=5" />
+<link rel="modulepreload" href="vawt.js?v=6" />
 <link rel="modulepreload" href="./vendor/three/addons/loaders/RGBELoader.js" />
 <link rel="modulepreload" href="./vendor/three/addons/geometries/RoundedBoxGeometry.js" />
 <link rel="modulepreload" href="./vendor/three/addons/utils/BufferGeometryUtils.js" />
@@ -22,7 +22,7 @@
 <link rel="preload" href="fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="site.css?v=15" />
-<link rel="stylesheet" href="shell.css?v=9" />
+<link rel="stylesheet" href="shell.css?v=10" />
 <link rel="stylesheet" href="site-prefs.css" />
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
 <script src="site-prefs.js?v=2"></script>
@@ -107,7 +107,9 @@
   body[data-page="home"] .site-bar { position: fixed; left: 0; right: 0; background: transparent; border-bottom-color: transparent; transition: background .3s; }
   body[data-page="home"] .site-bar::before { content: ""; position: absolute; inset: 0 0 -28px; z-index: -1; pointer-events: none; background: linear-gradient(rgba(var(--sc),.82), rgba(var(--sc),0)); }
   body[data-page="home"] .foot-main { display: none; }
-  body[data-page="home"] .site-foot { position: relative; z-index: 4; scroll-snap-align: end; }
+  body[data-page="home"] .site-foot { position: relative; z-index: 4; scroll-snap-align: end; padding-top: 1.5rem; }
+  body[data-page="home"] .foot-cols { margin-top: 0; }
+  body[data-page="home"] .site-foot::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 140px; pointer-events: none; background: linear-gradient(rgba(0,0,0,0), var(--paper-2)); }   /* the scene fades into the footer */
   #tunnel { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; opacity: 0; transition: opacity .8s ease; }
   #tunnel.on { opacity: 1; }
   body.no3d #tunnel { display: none; }
@@ -123,7 +125,8 @@
   .scrim.r { inset: 0 0 0 auto; width: min(700px, 52vw); background: linear-gradient(270deg, rgba(var(--sc),.88) 0%, rgba(var(--sc),.72) 45%, rgba(var(--sc),0) 100%); }
   .scrim.b { inset: auto 0 0 0; height: 64svh; background: linear-gradient(0deg, rgba(var(--sc),.97) 0%, rgba(var(--sc),.92) 48%, rgba(var(--sc),0) 100%); }
   body[data-side="left"] .scrim.l, body[data-side="right"] .scrim.r { opacity: 1; }
-  body.loading .scrim, body.past-end .scrim, body.no3d .scrim { opacity: 0 !important; }
+  body.loading .scrim, body.no3d .scrim { opacity: 0 !important; }
+  .js body.settling .st.cur .panel { opacity: 0; transform: translateY(18px); }   /* the crane is still catching up with the scroll */
 
   /* the stations */
   .stations { position: relative; z-index: 2; }
@@ -435,10 +438,11 @@
     while (i < K.length - 1 && y >= K[i + 1] - 1) i++;
     var f = i < K.length - 1 ? (y - K[i]) / Math.max(1, K[i + 1] - K[i]) : 0;
     Hm.s = Math.max(0, Math.min(K.length - 1, i + Math.max(0, Math.min(1, f))));
-    var n = Math.round(Hm.s);
+    // a station's text shows once its part has landed: between stations the crane has the screen to itself
+    var n = Math.round(Hm.s), landed = Math.abs(Hm.s - n) < .2;
+    secs.forEach(function (el, k) { el.classList.toggle('cur', landed && k === n); });
     if (n !== cur) {
       cur = n; document.body.setAttribute('data-st', n);
-      secs.forEach(function (el, k) { el.classList.toggle('cur', k === n); });
       rail.forEach(function (a, k) { a.classList.toggle('on', k === n); if (k === n) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
       document.body.setAttribute('data-side', secs[n].getAttribute('data-side'));
       steps.forEach(function (li, k) { li.classList.toggle('on', k === n); }); ticks.forEach(function (t, k) { t.classList.toggle('on', k < n); });
@@ -708,6 +712,6 @@
   requestAnimationFrame(progress);
 })();
 </script>
-<script type="module" src="vawt.js?v=5"></script>
+<script type="module" src="vawt.js?v=6"></script>
 </body>
 </html>
