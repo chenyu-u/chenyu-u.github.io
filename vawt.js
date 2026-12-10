@@ -284,11 +284,6 @@ const noz = new THREE.Group(); hall.add(noz);
   const fp = mesh(new THREE.PlaneGeometry(.58, .36), std({ map: front, roughness: .55 }), false, true); at(fp, 0, .26, .222); cab.add(fp);
   for (const x of [-.25, .25]) for (const z of [-.17, .17]) { cab.add(at(mesh(cyl(.035, .035, .025, 16).rotateZ(Math.PI / 2), M.rubber), x, .035, z)); cab.add(at(mesh(box(.05, .02, .05), M.steel), x, .065, z)); }
   at(cab, -.55, TABLE_H, -.65); cab.rotation.y = .15; t.add(cab);
-  // pitot-static probe on its own stand, upstream of the turbine
-  const pt = new THREE.Group();
-  pt.add(tube(V(0, 0, 0), V(0, 1.55, 0), .011, M.black)); pt.add(tube(V(0, 1.55, 0), V(-.25, 1.55, 0), .005, M.steel));
-  for (let i = 0; i < 3; i++) { const a = TAU * i / 3; pt.add(tube(V(0, .5, 0), V(Math.cos(a) * .3, .01, Math.sin(a) * .3), .007, M.black)); }
-  at(pt, -1.0, TABLE_H, -.8); t.add(pt);
   // floor tape, ladder, tool chest, cones, cable reel, cables
   for (const z of [1.75, -1.75]) hall.add(at(mesh(box(5.2, .002, .08), M.hazard, false, true), .4, .002, z));
   hall.add(at(mesh(box(.08, .002, 3.5), M.yellow, false, true), 3.0, .002, 0));
