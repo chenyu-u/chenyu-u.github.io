@@ -2525,5 +2525,5 @@ window.CL_I18N.de = {
  "The desk I work at, in 3D": "Der Schreibtisch, an dem ich arbeite, in 3D",
  "This site runs on the laptop's screen; open any page from there.": "Diese Website wird auf dem Bildschirm des Laptops angezeigt; öffnen Sie von dort aus eine beliebige Seite.",
  "Step into the office": "Betreten Sie das Büro",
- "The cover and pitch system": "Das Deckblatt- und Pitch-System"
+ "The cover and pitch system": "Die Abdeckung und die Blattverstellung"
 };
