@@ -2533,5 +2533,9 @@ window.CL_I18N.zh = {
  "The desk I work at, in 3D": "我工作的书桌，3D版",
  "This site runs on the laptop's screen; open any page from there.": "本网站在笔记本电脑的屏幕上运行；请从那里打开任意页面。",
  "Step into the office": "走进办公室",
- "The cover and pitch system": "外罩和变桨系统"
+ "The cover and pitch system": "外罩和变桨系统",
+ "The assembled rotor in the workshop at Delft (photo 2 of 7)": "在代尔夫特车间内组装好的转子（第2张，共7张）",
+ "The drivetrain: generator, brake disc and bearing between steel and acetal plates (photo 3 of 7)": "传动系统：发电机、制动盘以及位于钢板与乙缩醛板之间的轴承（第3张图，共7张）",
+ "The turbine in the wind tunnel (photo 4 of 7)": "风洞中的涡轮机（第4张，共7张）",
+ "Putting the turbine together at Delft (photo 5 of 7)": "在代尔夫特组装涡轮机（第5张，共7张）"
 };

@@ -2525,5 +2525,9 @@ window.CL_I18N.de = {
  "The desk I work at, in 3D": "Der Schreibtisch, an dem ich arbeite, in 3D",
  "This site runs on the laptop's screen; open any page from there.": "Diese Website wird auf dem Bildschirm des Laptops angezeigt; öffnen Sie von dort aus eine beliebige Seite.",
  "Step into the office": "Betreten Sie das Büro",
- "The cover and pitch system": "Die Abdeckung und die Blattverstellung"
+ "The cover and pitch system": "Die Abdeckung und die Blattverstellung",
+ "The assembled rotor in the workshop at Delft (photo 2 of 7)": "Der zusammengebaute Rotor in der Werkstatt in Delft (Foto 2 von 7)",
+ "The drivetrain: generator, brake disc and bearing between steel and acetal plates (photo 3 of 7)": "Der Antriebsstrang: Generator, Bremsscheibe und Lager zwischen Stahl- und Acetalplatten (Foto 3 von 7)",
+ "The turbine in the wind tunnel (photo 4 of 7)": "Die Turbine im Windkanal (Foto 4 von 7)",
+ "Putting the turbine together at Delft (photo 5 of 7)": "Zusammenbau der Turbine in Delft (Foto 5 von 7)"
 };
