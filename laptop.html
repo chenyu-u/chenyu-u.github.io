@@ -437,12 +437,12 @@ for (const sx of [-1, 1]) {
   w.position.set(0, (FLOOR_Y + CEIL_Y)/2, WALL_FRONT_Z);
   scene.add(w);
 }
-/* Three framed certificates on the back wall beside the window, as textures. Click one to view it full size. */
+/* Four framed certificates on the back wall, two on each side of the window, as textures. Click one to view it full size. */
 const CERT_W = 30, CERT_H = 23;
 const frameMat = new THREE.MeshStandardMaterial({ color: 0x2A2016, roughness:.55 });
 const matteMat = new THREE.MeshStandardMaterial({ color: 0xF3EFE7, roughness:.9 });
 const certObjs = [];   // for raycasting
-const CERTS = [ [-110, 40, 1], [-110, 78, 2], [100, 59, 3] ];
+const CERTS = [ [-110, 40, 1], [-110, 78, 2], [100, 40, 3], [100, 78, 4] ];
 for (const [cx, cy, num] of CERTS) {
   const zWall = WALL_BACK_Z;
   const fr = new THREE.Mesh(new THREE.BoxGeometry(CERT_W + 6, CERT_H + 6, 1.4), frameMat);
@@ -454,7 +454,11 @@ for (const [cx, cy, num] of CERTS) {
   face.position.set(cx, cy, zWall + 2.1);
   const src = `certificate-${num}.webp`;
   face.userData.src = src; face.userData.cert = num;
-  loadTex(src, t => { mat.map = t; mat.color.set(0xffffff); mat.needsUpdate = true; });
+  loadTex(src, t => {
+    const a = t.image.width / t.image.height, b = CERT_W / CERT_H;   // keep the certificate's own shape; the mat shows around it
+    face.scale.set(Math.min(1, a / b), Math.min(1, b / a), 1);
+    mat.map = t; mat.color.set(0xffffff); mat.needsUpdate = true;
+  });
   scene.add(face); certObjs.push(face);
 }
 
@@ -1409,7 +1413,8 @@ const VIEWS = [
   { id: 'desk',    label: 'Desk',         pos: V(0, 64, 132),    look: V(-4, 26, -14), w: 170 },
   { id: 'laptop',  label: 'Laptop',       laptop: true },
   { id: 'arm',     label: 'Robot arm',    pos: V(-14, 44, 70),   look: V(-56, 12, -4), w: 85, action: { href: 'robot-sim.html', text: 'Open the robot arm simulator' } },
-  { id: 'certs',   label: 'Certificates', pos: V(-5, 60, 70),    look: V(-5, 60, -62), w: 250 },
+  { id: 'certs',   label: 'Certificates', pos: V(-5, 60, 70),    look: V(-5, 60, -62), w: 250,
+    near: { pos: V(100, 59, 20), look: V(100, 59, -62), w: 44 } },   // phones: the room is too shallow to fit all four, so show the right-hand pair
   { id: 'window',  label: 'Window',       pos: V(-6, 58, 64),    look: V(-6, 62, -62), w: 150, action: { href: 'resume.html', text: 'Read my resume' } },
   { id: 'printer', label: '3D printer',   pos: V(70, 6, 104),    look: V(120, -40, 20), w: 70 },
   { id: 'shelf',   label: 'Bookshelf',    pos: V(40, 28, 100),   look: V(-160, 18, 70), w: 120 },
@@ -1436,6 +1441,7 @@ function viewPose(v) {
   const dir = v.pos.clone().sub(v.look), d = dir.length();
   const halfW = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
   const need = (v.w / 2) / halfW;                       // distance at which w fills the width
+  if (v.near && v.look.z + need > WALL_FRONT_Z - 8) return viewPose(v.near);   // would have to stand behind the front wall
   const k = Math.max(1, need / d) * zoom;
   return { pos: v.look.clone().addScaledVector(dir, k), look: v.look.clone() };
 }
