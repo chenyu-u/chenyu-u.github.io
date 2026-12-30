@@ -9,8 +9,8 @@
 ═══════════════════════════════════════════════════════════════════ */
 :root {
   --paper: #FFFFFF; --paper-2: #F2F4F6; --card: #FFFFFF;
-  --ink: #16191D; --ink-2: #555D66; --ink-3: #868D95; --rule: #E2E5E8;
-  --wind: #1E3765; --done: #2D8A4E; --now: #2F6FCF;
+  --ink: #16191D; --ink-2: #555D66; --ink-3: #656C75; --rule: #E2E5E8;
+  --wind: #1E3765; --done: #277C45; --now: #2F6FCF;
   --f: 'Archivo', system-ui, sans-serif;
   --wrap: 1180px; --gutter: clamp(20px, 4vw, 56px);
   --t-display: clamp(2.6rem, 5.6vw, 4.75rem); --t-h1: clamp(2.2rem, 4.4vw, 3.5rem); --t-h2: clamp(1.6rem, 2.6vw, 2.1rem); --t-h3: 1.1875rem;
@@ -19,12 +19,11 @@
 }
 html[data-theme="dark"] {
   --paper: #0F1215; --paper-2: #171B20; --card: #171B20;
-  --ink: #ECEEF0; --ink-2: #A6ADB4; --ink-3: #7C848C; --rule: #272C32;
+  --ink: #ECEEF0; --ink-2: #A6ADB4; --ink-3: #8F979F; --rule: #272C32;
   --wind: #8FB0E8; --done: #5FBF82; --now: #7FB0F5;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; overflow-x: clip; }
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body { font-family: var(--f); font-size: var(--t-body); line-height: 1.6; color: var(--ink); background: var(--paper); overflow-x: clip; -webkit-font-smoothing: antialiased; }
 img, video { max-width: 100%; display: block; }
 ul, ol { list-style: none; }
@@ -320,8 +319,10 @@ html[data-theme="dark"] #travel-map .leaflet-tile-pane { filter: invert(1) hue-r
 /* ── 3D CAD card (cad-viewer.js) ── */
 .cad-card { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: clamp(1.5rem, 3.5vw, 3rem); align-items: start; }
 .cad-card .proj-body { padding-top: 0; }
-.cad { position: relative; min-width: 0; }
-.cad-stage { position: relative; aspect-ratio: 4 / 3; background: var(--paper-2); border-radius: 4px; overflow: hidden; touch-action: none; }
+.cad { position: relative; min-width: 0; display: flow-root; --ui: 98px; }
+.cad::before { content: ""; float: left; padding-top: calc(75% + var(--ui)); }   /* the viewer's full height (picture + controls) is kept free before it loads, so the page below never jumps */
+@media (max-width: 1240px) { .cad { --ui: 140px; } } @media (max-width: 900px) { .cad { --ui: 98px; } } @media (max-width: 660px) { .cad { --ui: 120px; } } @media (max-width: 560px) { .cad { --ui: 180px; } } @media (max-width: 340px) { .cad { --ui: 200px; } }
+.cad-stage { position: relative; aspect-ratio: 4 / 3; background: var(--paper-2); border-radius: 4px; overflow: hidden; touch-action: pan-y; }   /* swiping up or down over the model scrolls the page */
 .cad-stage canvas { display: block; width: 100%; height: 100%; }
 .cad-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .6rem; font-size: var(--t-small); color: var(--ink-2); }
 .cad-loading[hidden] { display: none; }
@@ -351,8 +352,7 @@ html[data-theme="dark"] #travel-map .leaflet-tile-pane { filter: invert(1) hue-r
 .cad-range input { width: 110px; accent-color: var(--wind); }
 .cad-hint { font-size: var(--t-xs); color: var(--ink-3); margin-top: .55rem; }
 .cad-speeds, .cad-parts { order: 3; }
-.cad-speeds { margin-top: .4rem; border-top: 1px solid var(--rule); }
-.cad-speeds:empty { display: none; }
+.cad-speeds { margin-top: .4rem; border-top: 1px solid var(--rule); min-height: 166px; }
 .cad-speeds div { display: flex; justify-content: space-between; gap: .5rem; padding: .5rem 0; border-bottom: 1px solid var(--rule); font-size: var(--t-small); }
 .cad-speeds dt { color: var(--ink-2); } .cad-speeds dt span { color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .cad-speeds dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }

@@ -12,10 +12,12 @@
      0 parts on pallets · 1 stand · 2 drivetrain · 3 drum cover · 4 rotor frame · 5 three blades · 6 wind on
 
    index.html sets window.__home.s (0…6, the station, fractional while scrolling between them),
-   and window.__home.sheet (phone-style layout). x runs downstream.
+   and window.__home.sheet (phone-style layout: the scene in a window above the text). x runs downstream.
+
+   Nothing here touches the page's scrolling: the scene only reads the position. It draws when something has
+   changed, and prepares in short steps (breathe) so the page never freezes while it is being built.
 ═══════════════════════════════════════════════════════════════════ */
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -31,10 +33,16 @@ const tier = (() => {
   return /Intel(?!.*Arc)|Radeon\(TM\) (Graphics|R\d|\d{3}M)|Radeon (Graphics|Vega|R\d )|Vega \d|Mali|Adreno|PowerVR|SwiftShader|llvmpipe|Basic Render|VMware|Software/i.test(name) ? 'low' : 'high';
 })();
 const lite = phone || tier === 'low';
-const noGov = /[?&]nogov\b/.test(location.search);   // for testing the full pipeline on slow machines
+const noGov = /[?&]nogov\b/.test(location.search);   // for testing at full resolution on slow machines
+/* loop state (declared up here because textures and the page can ask for a redraw while the scene is still being built) */
+let dirty = true, shadowDirty = true, uShown = 0, sShown = 0, spin = 0, spinV = 0, last = 0, first = true, t = 0, slowFrames = 0, frameN = 0;
+Hm.redraw = () => { dirty = true; };
+/* let the page handle input and paint between building steps */
+const breathe = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; requestAnimationFrame(() => c.port2.postMessage(0)); setTimeout(r, 60); });
+const waits = [];   // textures and the light of the hall: all in place before the scene is shown, so nothing pops in or stalls a scroll
 
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: false, powerPreference: 'high-performance' }); }
 catch (e) { document.body.classList.add('no3d'); S.has3d = true; throw e; }
 let DPR_MAX = Math.min(devicePixelRatio || 1, phone ? 2 : lite ? 1.25 : 1.75), dpr = DPR_MAX;
 renderer.setPixelRatio(dpr);
@@ -46,9 +54,8 @@ renderer.shadowMap.autoUpdate = false;
 
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;   // until the hall's own light (a real HDR of an industrial hall) arrives
 scene.fog = new THREE.Fog(0, 12, 34);
-const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, .05, 60);
+const camera = new THREE.PerspectiveCamera(40, 1.5, .05, 60);
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const TAU = Math.PI * 2, sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, lerp = THREE.MathUtils.lerp;
@@ -57,7 +64,8 @@ const TAU = Math.PI * 2, sm = x => { x = Math.max(0, Math.min(1, x)); return x *
 const ANISO = Math.min(renderer.capabilities.getMaxAnisotropy(), lite ? 4 : 8), Q = lite ? 512 : 1024;
 const loader = new THREE.TextureLoader();
 function tex(url, srgb, rep) {
-  const t = loader.load(url, () => { dirty = true; shadowDirty = true; });
+  let done; waits.push(new Promise(r => { done = r; }));
+  const t = loader.load(url, () => { dirty = shadowDirty = true; done(t); }, undefined, () => done(null));
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = ANISO;
   t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(rep[0], rep[1]);
   return t;
@@ -247,7 +255,7 @@ const noz = new THREE.Group(); hall.add(noz);
   for (const sy of [-1, 1]) noz.add(at(mesh(box(.06, .08, NOZ_S + .1), M.nozzleBlue), NOZ_X + .3, NOZ_Y + sy * (NOZ_S / 2 + .04), 0));
   for (const sz of [-1, 1]) noz.add(at(mesh(box(.06, NOZ_S + .1, .08), M.nozzleBlue), NOZ_X + .3, NOZ_Y, sz * (NOZ_S / 2 + .04)));
   const L = 3.4, S2 = NOZ_S * 1.8, a = NOZ_S / 2, b = S2 / 2, x0 = NOZ_X - .25, x1 = x0 - L, Y = NOZ_Y;
-  const quad = p => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p.flat(), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals(); g.setAttribute('color', new THREE.Float32BufferAttribute([.9, .9, .9, .9, .9, .9, .03, .03, .03, .03, .03, .03], 3)); const q = new THREE.Group(); q.add(mesh(g, M.nozzleIn, false, true), mesh(g, M.nozzleOut, true, true)); return q; };
+  const quad = p => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p.flat(), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals(); g.setAttribute('color', new THREE.Float32BufferAttribute([.9, .9, .9, .9, .9, .9, .03, .03, .03, .03, .03, .03], 3)); const q = new THREE.Group(); const inner = mesh(g, M.nozzleIn, false, true); inner.userData.keep = true; q.add(inner, mesh(g, M.nozzleOut, true, true)); return q; };
   noz.add(quad([[x0, Y + a, -a], [x0, Y + a, a], [x1, Y + b, b], [x1, Y + b, -b]]));
   noz.add(quad([[x0, Y - a, a], [x0, Y - a, -a], [x1, Y - b, -b], [x1, Y - b, b]]));
   noz.add(quad([[x0, Y + a, a], [x0, Y - a, a], [x1, Y - b, b], [x1, Y + b, b]]));
@@ -259,6 +267,7 @@ const noz = new THREE.Group(); hall.add(noz);
   blob(NOZ_X - 1.8, 0, 4.2, 6, .45, 0, true);
 }
 
+await breathe();
 /* the test table and the clutter of a working hall */
 {
   const W = 3.2, D = 2.5, t = new THREE.Group(); hall.add(t);
@@ -304,6 +313,7 @@ const noz = new THREE.Group(); hall.add(noz);
   hall.add(mesh(new THREE.TubeGeometry(cable, 30, .009, 6), M.black, false));
 }
 
+await breathe();
 /* ══ the turbine ══ heights in metres above the table top */
 const H = { post: .86, mastTop: 1.18, drumTop: 1.36, armLo: 1.52, armMid: 1.84, armHi: 2.16, bladeLo: 1.50, bladeHi: 2.18, top: 2.21 };
 const R = .62, CHORD = .15;   // the 2025-26 blades are wide: about two-thirds of the drum's diameter
@@ -335,7 +345,7 @@ const stand = new THREE.Group();
   const w = new THREE.CatmullRomCurve3([V(.03, H.mastTop - .02, .03), V(.05, H.post + .2, .045), V(.035, .62, .06), V(.02, .53, .07)]);
   stand.add(mesh(new THREE.TubeGeometry(w, 16, .004, 5), M.white));
 }
-part('Stand', bake(stand));
+part('Stand', bake(stand)); await breathe();
 
 // 2 · drivetrain, as in the photo: steel base plate, generator, acetal plate, extrusions, belt, brake disc, bearing
 const drive = new THREE.Group();
@@ -364,7 +374,7 @@ const drive = new THREE.Group();
   const w = new THREE.CatmullRomCurve3([V(.05, b + .03, .02), V(.085, b + .01, .05), V(.06, b - .06, .05)]);
   drive.add(mesh(new THREE.TubeGeometry(w, 10, .003, 5), M.black));
 }
-part('Drivetrain', bake(drive));
+part('Drivetrain', bake(drive)); await breathe();
 
 // 3 · rotor frame, as built: a stainless shaft up the middle, a Y-shaped aluminium hub plate pair at each of
 // three levels, and nine flat white arms with black stripes
@@ -400,7 +410,7 @@ function yPlate(r, w) {   // three rounded lobes round a centre, like the hubs i
   }
   frame.add(at(mesh(cyl(.016, .016, .02, 20), M.aluDark), 0, H.top + .01, 0));
 }
-part('Rotor frame', bake(frame), true);
+part('Rotor frame', bake(frame), true); await breathe();
 
 // 4 · three blades, as built for 2025-26: two spans of white film over ribs and a spar, joined at mid-height
 // by a navy band, with rounded navy caps at both ends; each arm ends in an aluminium fitting at the blade
@@ -466,7 +476,7 @@ const cover = new THREE.Group();
   cover.add(at(mesh(box(.03, .012, .002), M.red, false), 0, H.drumTop + .024, .0255));       // its label
   for (const x of [-.03, .03]) cover.add(at(mesh(cyl(.006, .006, .012, 6), M.steel, false), x, H.drumTop + .038, 0));
 }
-part('Cover', bake(cover));
+part('Cover', bake(cover)); await breathe();
 
 /* the rotor spins round the shaft */
 const rotor = new THREE.Group(); rotor.position.copy(T0); scene.add(rotor);
@@ -497,6 +507,8 @@ function slingEnds(i) {
   if (i === 2) return [V(0, H.top + .03, 0), ...[0, 1, 2].map(k => V(Math.cos(TAU * k / 3) * .35, H.armHi + .01, Math.sin(TAU * k / 3) * .35))];
   return [0, 1, 2, 3].map(k => V(Math.cos(TAU * k / 4 + .78) * .108, H.drumTop + .002, Math.sin(TAU * k / 4 + .78) * .108));
 }
+
+bake(hall); await breathe();   // the hall never moves: one mesh per material instead of hundreds
 
 /* ══ the overhead crane ══ */
 const RUN_Y = 6.4, RUN_Z = 5.6;
@@ -532,6 +544,7 @@ const ropes = [0, 1].map(() => { const r = mesh(cyl(.004, .004, 1, 6), M.craneSt
 const slings = new THREE.Group(); scene.add(slings);
 const slingPool = Array.from({ length: 4 }, () => { const s = tube(V(0, 0, 0), V(0, 1, 0), .004, M.sling, 6); s.castShadow = false; slings.add(s); return s; });
 
+await breathe();
 /* ══ the build ══ */
 /* the order a team would really put it together: nothing is ever lowered through a part already in place.
    stand → drivetrain on the mast → the drum cover, lowered over the drivetrain → the rotor frame, its shaft
@@ -683,11 +696,9 @@ function air(dt, windOn, time) {
 }
 
 /* ══ light and theme: the hall's lights on (light theme) or the hall after hours, one work light on the rig (dark) ══ */
-new RGBELoader().load('tex/hall-env.hdr', t => {
-  t.mapping = THREE.EquirectangularReflectionMapping;
-  const old = scene.environment; scene.environment = pmrem.fromEquirectangular(t).texture; t.dispose(); if (old) old.dispose();
-  dirty = true;
-});
+waits.push(new Promise(done => new RGBELoader().load('tex/hall-env.hdr', t => {
+  t.mapping = THREE.EquirectangularReflectionMapping; scene.environment = pmrem.fromEquirectangular(t).texture; t.dispose(); dirty = true; done();
+}, undefined, () => done())));
 const hemi = new THREE.HemisphereLight(0xffffff, 0x50555C, .35);
 const key = new THREE.DirectionalLight(0xffffff, 2.2);   // the bank of ceiling lights over the rig, as one soft source
 key.position.set(1.5, 9, 2.5); key.target.position.set(0, 1.2, 0); key.castShadow = true;
@@ -738,92 +749,78 @@ const SHOT = {
 };
 const STATION_U = [0, 1.86, 3.0, 4.0, 5.0, 6];
 const NS = STATION_U.length - 1;
-let CW = 1, CH = 1;
-function size() {
-  CW = innerWidth; CH = innerHeight;
-  renderer.setSize(CW, CH, false); camera.aspect = CW / CH; dirty = true;
-  if (composer) { composer.setPixelRatio(dpr); composer.setSize(CW, CH); }
+let CW = 0, CH = 0;
+function size() {   // the canvas's own box (set in index.html); it doesn't change when a phone's toolbar slides in or out
+  const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h || (w === CW && h === CH)) return;
+  CW = w; CH = h; renderer.setSize(CW, CH, false); dirty = true;
+  if (!first) draw();   // resizing clears the picture: put it back before the browser paints
 }
 
-/* ══ post: on capable hardware, ambient occlusion (GTAO), a little bloom on the lights, then tone mapping ══ */
-let composer = null, gtao = null;
-function dropPost() { if (!composer) return; composer.dispose(); composer = null; try { localStorage.setItem('cl-gfx', 'low'); } catch (e) {} dirty = true; }
-function loadPost() {
-  if (lite) return;
-  Promise.all(['EffectComposer', 'RenderPass', 'GTAOPass', 'UnrealBloomPass', 'OutputPass'].map(n => import(`three/addons/postprocessing/${n}.js`))).then(([E, R, G, B, O]) => {
-    const rt = new THREE.WebGLRenderTarget(CW * dpr, CH * dpr, { type: THREE.HalfFloatType, samples: 4 });
-    const c = new E.EffectComposer(renderer, rt); c.setPixelRatio(dpr); c.setSize(CW, CH);
-    c.addPass(new R.RenderPass(scene, camera));
-    gtao = new G.GTAOPass(scene, camera, CW, CH);
-    gtao.updateGtaoMaterial({ radius: .3, distanceExponent: 1.4, thickness: 1, scale: 1.1, samples: 12, distanceFallOff: 1 });
-    gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, rings: 2, samples: 12 });
-    gtao.blendIntensity = .85; c.addPass(gtao);
-    c.addPass(new B.UnrealBloomPass(new THREE.Vector2(CW, CH), .22, .55, .96));
-    c.addPass(new O.OutputPass());
-    composer = c; dirty = true;
-  }).catch(() => {});
-}
-
-
-/* ══ the loop: draws while something moves; the wind keeps it alive once the cover is gone ══ */
-let settling = false, dirty = true, shadowDirty = true, uShown = 0, sShown = 0, spin = 0, spinV = 0, last = performance.now(), first = true, t = 0;
+/* ══ the loop: draws only when the scroll position, the theme or the size has changed, or while the wind is on ══ */
 let liveKmh = 12;
 if (window.__wx) window.__wx.on(d => { if (d && d.speed != null) liveKmh = d.speed; });
-let slowFrames = 0, frameN = 0;
-const _cp = V(0, 0, 0), _ct = V(0, 0, 0);
-function tick(now) {
-  requestAnimationFrame(tick);
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (document.hidden || (S.coverOpaque && !first) || document.body.classList.contains('past-end')) return;
-  frameN++;
-  const s = Math.max(0, Math.min(NS, Hm.s || 0));
-  const k = reduceMotion ? 1 : 1 - Math.exp(-dt * 5);
-  const sPrev = sShown; sShown += (s - sShown) * k; if (Math.abs(s - sShown) < 1e-4) sShown = s;
-  const lag = Math.abs(s - sShown) > .12; if (lag !== settling) { settling = lag; document.body.classList.toggle('settling', lag); }   // text waits for the crane
-  const i = Math.min(NS - 1, Math.floor(sShown)), f = sm(sShown - i);
-  const uT = lerp(STATION_U[i], STATION_U[i + 1], sShown - i), uPrev = uShown;
-  uShown = uT;
-  // rotor: still until the wind is on, then at Toronto's live wind speed
-  const windOn = sm((uShown - 5.4) / .5);
-  const spinT = reduceMotion ? 0 : windOn * Math.max(.6, Math.min(3, .5 + liveKmh * .07));
-  spinV += (spinT - spinV) * (1 - Math.exp(-dt * 1.5));
-  spin += spinV * dt; rotor.rotation.y = -spin;
-  const moving = sShown !== sPrev || uShown !== uPrev || spinV > 1e-3 || dirty;
-  // the wind's pulses always move (that is the scene's life); on weak hardware, at 30 fps while nothing else moves
-  if (!moving && lite && frameN % 2) return;   // dust and smoke drift at 30 fps on weak hardware while nothing else moves
-  t += dt;
-  air(dt, windOn, t);
-  if (uShown !== uPrev || first) { placeAll(Math.min(uShown, 5.999)); shadowDirty = true; }
-
+const _ct = V(0, 0, 0);
+function draw() {
   // camera between this station's shot and the next
+  const i = Math.min(NS - 1, Math.floor(sShown)), f = sm(sShown - i);
   const L = Hm.sheet ? SHOT.sheet : SHOT.side, a = Hm.fixCam || L[i], b = Hm.fixCam || L[i + 1];   // fixCam: a test view
   camera.position.lerpVectors(a.p, b.p, f); _ct.lerpVectors(a.t, b.t, f);
   camera.fov = lerp(a.f, b.f, f); camera.aspect = CW / CH;
-  // keep the subject in frame on very tall or very wide screens
-  const ar = CW / CH; if (!Hm.sheet && ar < 1.3) camera.fov *= 1.3 / ar;
-  if (!reduceMotion) { camera.position.x += Math.sin(t * .23) * .018; camera.position.y += Math.sin(t * .31 + 1) * .012; _ct.y += Math.sin(t * .19) * .006; }   // a held camera, not a locked-off one
+  if (!Hm.sheet && camera.aspect < 1.3) camera.fov *= 1.3 / camera.aspect;   // keep the subject in frame on tall screens
   camera.lookAt(_ct);
-  const off = Hm.sheet ? 0 : lerp(a.off || 0, b.off || 0, f);
-  camera.setViewOffset(CW, CH, -off * CW, Hm.sheet ? CH * .2 : 0, CW, CH);
+  camera.setViewOffset(CW, CH, Hm.sheet ? 0 : -lerp(a.off || 0, b.off || 0, f) * CW, 0, CW, CH);
   camera.updateProjectionMatrix();
-
-  if (shadowDirty || (spinV > 1e-3 && frameN % (lite ? 6 : 2) === 0)) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
-  if (composer) composer.render(); else renderer.render(scene, camera);
-  // a simple governor: while things move (a frame every vsync), lower the resolution if frames run long
-  if (moving && !first && !noGov) {
-    if (dt > .03) { if (++slowFrames > 45 && composer) { dropPost(); slowFrames = 0; } else if (slowFrames > 45 && dpr > .75) { dpr = Math.max(.75, dpr - .25); renderer.setPixelRatio(dpr); renderer.setSize(CW, CH, false); slowFrames = 0; } }
-    else slowFrames = Math.max(0, slowFrames - 2);
-  }
-  dirty = false;
-  if (first) {
-    first = false; canvas.classList.add('on'); S.has3d = true; S.buildProgress = 1; setTimeout(loadPost, 400);
-    try { if (dpr < 1 && tier === 'high' && !composer) localStorage.setItem('cl-gfx', 'low'); } catch (e) {}
+  renderer.render(scene, camera); dirty = false;
+}
+function tick(now) {
+  requestAnimationFrame(tick);
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (document.hidden || document.body.classList.contains('past-end')) return;
+  // the scene keeps up with the page: it settles within a tenth of a second or so of the scroll stopping
+  const s = Math.max(0, Math.min(NS, Hm.s || 0)), sPrev = sShown;
+  sShown += (s - sShown) * (reduceMotion ? 1 : 1 - Math.exp(-dt * 24)); if (Math.abs(s - sShown) < 1e-3) sShown = s;
+  const i = Math.min(NS - 1, Math.floor(sShown)), uPrev = uShown, scrolling = sShown !== sPrev;
+  uShown = lerp(STATION_U[i], STATION_U[i + 1], sShown - i);
+  // rotor: still until the wind is on, then at Toronto's live wind speed
+  const windOn = sm((uShown - 5.4) / .5), spinT = reduceMotion ? 0 : windOn * Math.max(.6, Math.min(3, .5 + liveKmh * .07));
+  spinV += (spinT - spinV) * (1 - Math.exp(-dt * 1.5)); if (spinT === 0 && spinV < 1e-3) spinV = 0;
+  if (!scrolling && !dirty && !shadowDirty && !spinV) return;   // nothing has changed: draw nothing
+  frameN++;
+  if (lite && !scrolling && !dirty && frameN % 2) { spin += spinV * dt; t += dt; return; }   // the turning rotor alone runs at half rate on phones and weak graphics
+  spin += spinV * dt; rotor.rotation.y = -spin; t += dt;
+  air(dt, windOn, t);
+  if (uShown !== uPrev) { placeAll(Math.min(uShown, 5.999)); shadowDirty = true; }
+  // shadows follow every frame on strong hardware, every third while moving on weak, and always once things rest
+  const spinning = spinV > 0;
+  if ((shadowDirty && (!lite || !scrolling || frameN % 3 === 0)) || (spinning && frameN % (lite ? 6 : 2) === 0)) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
+  draw();
+  // a simple governor: lower the resolution if frames run long
+  if (!noGov) {
+    if (dt > .03 && dpr > .75) { if (++slowFrames > 30) { dpr = Math.max(.75, dpr - .25); renderer.setPixelRatio(dpr); renderer.setSize(CW, CH, false); draw(); slowFrames = 0; } }
+    else slowFrames = Math.max(0, slowFrames - 1);
   }
 }
-addEventListener('resize', size);
+
+/* ══ getting ready ══ behind the cover (or the still picture): textures in, shaders compiled, everything sent
+   to the graphics card once, so the first scroll has nothing left to prepare */
+S.buildProgress = .7; await breathe();
+await Promise.race([Promise.all(waits), new Promise(r => setTimeout(r, 8000))]);
+size(); applyTheme(); placeAll(0); S.buildProgress = .85; await breathe();
+if (renderer.compileAsync) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera);
+for (const p of waits) { const x = await Promise.race([p, null]); if (x && x.isTexture) { renderer.initTexture(x); } }
+await breathe();
+{
+  const culled = []; scene.traverse(o => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
+  renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1);   // into a single pixel: this pass is only for the upload
+  renderer.shadowMap.needsUpdate = true; draw(); renderer.setScissorTest(false); culled.forEach(o => { o.frustumCulled = true; });
+}
+await breathe();
+sShown = Math.max(0, Math.min(NS, Hm.s || 0)); { const i = Math.min(NS - 1, Math.floor(sShown)); uShown = lerp(STATION_U[i], STATION_U[i + 1], sShown - i); }
+placeAll(Math.min(uShown, 5.999)); renderer.shadowMap.needsUpdate = true; shadowDirty = false; draw();
+first = false; canvas.classList.add('on'); S.has3d = true; S.buildProgress = 1;
+new ResizeObserver(size).observe(canvas);
 addEventListener('cl-themechange', applyTheme);
-Hm.redraw = () => { dirty = true; };
-size(); applyTheme(); placeAll(0);
-S.buildProgress = .7;
-(renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()).then(() => requestAnimationFrame(tick));
-Hm.debug = { renderer, scene, camera, tier, parts, placeAll, blades, info: () => renderer.info };
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); canvas.classList.remove('on'); });      // the still picture shows until the graphics card is back
+canvas.addEventListener('webglcontextrestored', () => { dirty = shadowDirty = true; canvas.classList.add('on'); });
+last = performance.now(); requestAnimationFrame(tick);
+Hm.debug = { renderer, scene, camera, tier, parts, placeAll, blades, get frames() { return frameN; }, info: () => renderer.info };

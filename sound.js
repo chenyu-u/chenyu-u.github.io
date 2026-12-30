@@ -73,12 +73,9 @@
   btn.addEventListener('click', function () { setOn(!on); });
   btn.setAttribute('aria-pressed', 'false');
 
-  // Unless sound was switched off on an earlier visit: fetch the whoosh straight away (it's small), and
-  // the longer beds once the 3D world is ready, so they are decoded before the click on Enter.
-  if (pref !== 'off') {
-    load('whoosh').catch(function () {});
-    (function waitWorld() { if (S.has3d) { load('score').catch(function () {}); load('wind').catch(function () {}); load('water').catch(function () {}); } else setTimeout(waitWorld, 400); })();
-  }
+  // Unless sound was switched off on an earlier visit, fetch the whoosh straight away (it's small). The longer
+  // beds (1.6 MB) are fetched after Enter, so they never compete with the page for the connection.
+  if (pref !== 'off') load('whoosh').catch(function () {});
 
   // follow the camera: wind with movement, water near shorelines
   function tick() {

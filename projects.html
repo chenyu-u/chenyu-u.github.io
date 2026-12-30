@@ -7,15 +7,22 @@
 <title>Projects · Chenyu Li</title>
 <meta name="description" content="Projects by Chenyu Li: wind turbine, ski-assist device, robotic arm simulation, an interchangeable-ratio gearbox in 3D, Fitbit survey app, product redesigns and more." />
 <link rel="preload" href="fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="site.css?v=15" />
-<link rel="stylesheet" href="shell.css?v=10" />
+<link rel="stylesheet" href="site.css?v=16" />
+<link rel="stylesheet" href="shell.css?v=11" />
 <link rel="stylesheet" href="site-prefs.css" />
 <script src="site-prefs.js?v=2"></script>
 <script src="site.js?v=12" defer></script>
 <script type="importmap">
 { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
 </script>
-<script type="module" src="cad-viewer.js?v=2"></script>
+<script>
+/* the gearbox viewer (and three.js with it) loads once the page has, when its card is coming up: never while the page is still loading */
+addEventListener('load', function () {
+  var box = document.querySelector('[data-cad]'), go = function () { import('./cad-viewer.js?v=3'); };
+  if (!('IntersectionObserver' in window)) return go();
+  var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); go(); } }, { rootMargin: '900px 0px' }); io.observe(box);
+});
+</script>
 </head>
 <body data-page="projects">
 <!-- shell:header -->

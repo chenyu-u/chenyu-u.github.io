@@ -40,7 +40,7 @@ STORY.buildProgress = 0;
 const canvas = document.getElementById('world');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const phone = !!(window.__terrain && window.__terrain.phone);   // decided once, in the head of story.html
-const VW = () => document.documentElement.clientWidth, VH = () => document.documentElement.clientHeight;   // the page, not the pinch-zoomed viewport
+const VW = () => canvas.clientWidth || innerWidth, VH = () => canvas.clientHeight || innerHeight;   // the canvas's own box (100vh): pinch-zoom and a phone's sliding toolbar don't change it
 
 /* How much the graphics card can take. Integrated graphics (most thin laptops) spend as long smoothing
    edges as drawing the scene, so they get the 'low' tier: no multisampling, the simpler ground shader,
@@ -1024,8 +1024,8 @@ function frame(now) {
   if (!STORY.sceneVisible && !first) return;            // nothing on screen to draw (phone reading a sheet)
   worldTime += reduceMotion ? 0 : dt;
 
-  // ease toward the scroll position: critically damped, so fast flicks glide instead of jumping
-  const k = reduceMotion ? 1 : 1 - Math.exp(-realDt * (window.__lenis ? 12 : 6));
+  // keep up with the scroll position: the camera comes to rest with the page
+  const k = reduceMotion ? 1 : 1 - Math.exp(-realDt * 22);
   const prev = uShown;
   uShown += (STORY.u - uShown) * k;
   if (first) { uShown = STORY.u; first = false; gov.quietUntil = now + 3200; }   // don't judge the device by the way in
@@ -1093,14 +1093,18 @@ function frame(now) {
   frameN++;
   if ((lastShadowAt.distanceToSquared(camLook) > .25 && frameN % (lite ? 3 : 1) === 0) || frameN % 8 === 0) { renderer.shadowMap.needsUpdate = true; lastShadowAt.copy(camLook); }
   renderer.render(scene, camera);
+  if (!canvas.classList.contains('on')) canvas.classList.add('on');
   govern(realDt, now);
 }
 
+let boxW = VW(), boxH = VH();
 addEventListener('resize', () => {
-  if (window.visualViewport && visualViewport.scale > 1.01) return;   // pinch-zoom: keep the scene as it is
+  if (VW() === boxW && VH() === boxH) return;           // only a real change of size: resizing clears the picture and costs a frame
+  boxW = VW(); boxH = VH();
   const was = DPR_MAX; DPR_MAX = dprCeil(); DPR_MIN = Math.min(DPR_MAX, phone ? 1.5 : Math.max(.85, DPR_MAX * .6));
   dpr = Math.max(DPR_MIN, Math.min(DPR_MAX, dpr === was ? DPR_MAX : dpr)); renderer.setPixelRatio(dpr);
   renderer.setSize(VW(), VH(), false); camera.aspect = VW() / VH(); camera.fov = camera.aspect < .8 ? 52 : 38; camera.updateProjectionMatrix();
+  if (!first) renderer.render(scene, camera);           // put the picture back before the browser paints
 });
 
 /* ── 11. getting ready ────────────────────────────────────────────
@@ -1163,6 +1167,7 @@ sun.position.copy(introLook).addScaledVector(applyLight(STORY.u), 700); sun.targ
 }
 await slice(1);
 
+if (!STORY.coverOpaque) STORY.introStart = -1e6;        // the visitor is already in, on the still picture: no dive, just fade over
 STORY.buildProgress = 1;
 STORY.has3d = true;
 STORY.debug = { renderer, scene, camera, tier, get dpr() { return dpr; }, gov };

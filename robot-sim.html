@@ -97,11 +97,11 @@
   body{background:var(--paper);color:var(--ink);font-family:var(--f-body);
        -webkit-font-smoothing:antialiased;line-height:1.6}
   a{color:inherit}
-  .nav{position:sticky;top:0;z-index:50;height:var(--nav-h);background:rgba(255,255,255,.92);
-       backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center}
+  .nav{position:sticky;top:0;z-index:50;height:var(--nav-h);background:var(--paper);
+       border-bottom:1px solid var(--line);display:flex;align-items:center}
   .nav-in{max-width:1180px;margin:0 auto;padding:0 24px;width:100%;
           display:flex;align-items:center;justify-content:space-between;gap:16px}
-  .back{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;color:var(--ink-soft);
+  .back{font-family:var(--f-mono);font-size:.8125rem;letter-spacing:.02em;color:var(--ink-soft);
         text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:color .2s}
   .back:hover{color:var(--navy)}
   .back .ar{transition:transform .2s var(--ease)}
@@ -110,18 +110,18 @@
   .wrap{max-width:1180px;margin:0 auto;padding:34px 24px 60px}
   .masthead{border-top:2px solid var(--navy);padding-top:14px;
             display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
-  .lbl{font-family:var(--f-mono);font-size:.62rem;letter-spacing:.16em;color:var(--ink-faint);
+  .lbl{font-family:var(--f-mono);font-size:.8125rem;letter-spacing:.02em;color:var(--ink-faint);
        text-transform:uppercase}
   .h1{font-family:var(--f-disp);font-weight:700;font-size:clamp(1.9rem,4vw,2.5rem);
       letter-spacing:-.02em;color:var(--navy);margin-top:5px;line-height:1.08}
-  .byline{font-size:.8rem;color:var(--ink-soft);margin-top:7px}
+  .byline{font-size:.8125rem;color:var(--ink-soft);margin-top:7px}
   .byline a{color:var(--navy);text-decoration:none;border-bottom:1px solid var(--accent)}
-  .readout{font-family:var(--f-mono);font-size:.7rem;text-align:right;line-height:1.75}
+  .readout{font-family:var(--f-mono);font-size:.8125rem;text-align:right;line-height:1.75}
   #status{color:var(--blue)}
   #status.alert{color:var(--warn)}
   #phase{color:var(--ink-faint)}
   .tabs{border-bottom:1px solid var(--line);margin:20px 0 26px;display:flex}
-  .tab{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.14em;padding:11px 0;margin-right:28px;
+  .tab{font-family:var(--f-mono);font-size:.8125rem;letter-spacing:.02em;padding:11px 0;margin-right:28px;
        background:none;border:0;border-bottom:2px solid transparent;color:var(--ink-faint);
        cursor:pointer;transition:color .18s}
   .tab:hover{color:var(--navy)}
@@ -132,11 +132,11 @@
   @media(max-width:900px){.cell{grid-template-columns:minmax(0,1fr)}}
   #stage{width:100%;height:min(64vh,520px);min-height:340px;background:var(--pale);
          border:1px solid var(--line);border-radius:var(--r);cursor:crosshair;overflow:hidden}
-  #stage canvas{display:block;touch-action:none;width:100%!important;height:100%!important}
+  #stage canvas{display:block;touch-action:pan-y;width:100%!important;height:100%!important}
   .hint{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:9px}
   .sect{border-top:1px solid var(--line);padding-top:11px;margin-bottom:22px}
   .sect > .lbl{margin-bottom:11px}
-  .row{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.7rem;
+  .row{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.8125rem;
        padding:6px 0;border-bottom:1px solid #EDF2F7;gap:10px}
   .row .k{color:var(--ink-faint);white-space:nowrap}
   .row .v{color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
@@ -144,7 +144,7 @@
   .row .v.warn{color:var(--warn)}
   .row a{color:var(--navy)}
   .jog{margin-bottom:14px}
-  .jog-hd{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.7rem;margin-bottom:7px}
+  .jog-hd{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.8125rem;margin-bottom:7px}
   .jog-hd .n{color:var(--ink-faint)}
   .jog-hd .d{font-variant-numeric:tabular-nums}
   input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:1px;background:var(--line);outline:none}
@@ -152,7 +152,7 @@
   input[type=range]::-moz-range-thumb{width:11px;height:11px;background:var(--navy);cursor:ew-resize;border:0;border-radius:0}
   input[type=range]:disabled::-webkit-slider-thumb{background:var(--line-strong)}
   input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:5px}
-  .btn{font-family:var(--f-body);font-weight:500;font-size:.7rem;letter-spacing:.1em;
+  .btn{font-family:var(--f-body);font-weight:500;font-size:.8125rem;letter-spacing:.02em;
        padding:10px 14px;border-radius:var(--r);cursor:pointer;background:none;
        transition:background .16s,color .16s,border-color .16s}
   .btn:disabled{opacity:.32;cursor:default}
@@ -163,7 +163,7 @@
   .b-line:not(:disabled):hover{border-color:var(--navy);color:var(--navy)}
   .b-stop{background:var(--warn);color:#fff;border:1px solid var(--warn)}
   .btn-row{display:flex;gap:7px;margin-top:12px}
-  .empty{font-size:.78rem;color:var(--ink-soft);line-height:1.6;padding:2px 0 6px}
+  .empty{font-size:.8125rem;color:var(--ink-soft);line-height:1.6;padding:2px 0 6px}
   .notes{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:40px;align-items:start}
   @media(max-width:900px){.notes{grid-template-columns:minmax(0,1fr)}}
   .note{border-top:1px solid var(--line);padding-top:13px;margin-bottom:32px}
@@ -171,17 +171,17 @@
   .note p{font-size:.87rem;line-height:1.75;color:var(--ink-soft);margin-bottom:13px;max-width:66ch}
   .note ul{padding-left:19px;max-width:64ch}
   .note li{font-size:.87rem;line-height:1.75;color:var(--ink-soft);margin-bottom:8px}
-  .note code{font-family:var(--f-mono);font-size:.79rem;background:var(--blue-lt);
+  .note code{font-family:var(--f-mono);font-size:.8125rem;background:var(--blue-lt);
              padding:1px 5px;border-radius:2px;color:var(--navy)}
   .note strong{color:var(--ink);font-weight:600}
   .note table.bom{border-collapse:collapse;width:100%;max-width:74ch;margin-bottom:18px;font-size:.82rem}
-  .note table.bom th{font-family:var(--f-mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;
+  .note table.bom th{font-family:var(--f-mono);font-size:.8125rem;letter-spacing:.02em;text-transform:uppercase;
       color:var(--ink-faint);text-align:left;padding:6px 12px 6px 0;border-bottom:1px solid var(--navy)}
   .note table.bom td{padding:9px 12px 9px 0;border-bottom:1px solid var(--line);color:var(--ink-soft);
       line-height:1.55;vertical-align:top}
   .note table.bom td:first-child{color:var(--ink);font-weight:600;min-width:170px}
   .note table.bom td:nth-child(2){color:var(--blue);white-space:nowrap}
-  .steps{font-family:var(--f-mono);font-size:.72rem;max-width:600px;margin-top:6px}
+  .steps{font-family:var(--f-mono);font-size:.8125rem;max-width:600px;margin-top:6px}
   .steps div{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #EDF2F7}
   .steps .i{color:var(--ink-faint);width:22px}
   .steps .p{width:84px;color:var(--blue)}
@@ -212,14 +212,14 @@
   html[data-theme="dark"] input[type=range]::-moz-range-thumb{background:var(--blue)}
   @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   /* one look with the rest of the site: shared colours and the header/footer tokens */
-  :root{--paper:#FFFFFF;--pale:#F2F4F6;--paper-2:#F2F4F6;--card:#FFFFFF;--ink:#16191D;--ink-soft:#555D66;--ink-faint:#868D95;--ink-2:#555D66;--ink-3:#868D95;
+  :root{--paper:#FFFFFF;--pale:#F2F4F6;--paper-2:#F2F4F6;--card:#FFFFFF;--ink:#16191D;--ink-soft:#555D66;--ink-faint:#656C75;--ink-2:#555D66;--ink-3:#656C75;
     --line:#E2E5E8;--rule:#E2E5E8;--navy:#1E3765;--wind:#1E3765;--r:4px}
-  html[data-theme="dark"]{--paper:#0F1215;--paper-2:#171B20;--card:#171B20;--ink-2:#A6ADB4;--ink-3:#7C848C;--rule:#272C32;--wind:#8FB0E8}
+  html[data-theme="dark"]{--paper:#0F1215;--paper-2:#171B20;--card:#171B20;--ink-2:#A6ADB4;--ink-3:#8F979F;--rule:#272C32;--wind:#8FB0E8}
   .site-foot{margin-top:2.5rem}
   .h1, html[data-theme="dark"] .h1{color:var(--ink)}
 </style>
   <!-- Theme (light/dark) + language (EN / 中文 / DE) menus — shared by every page -->
-  <link rel="stylesheet" href="shell.css?v=10" />
+  <link rel="stylesheet" href="shell.css?v=11" />
   <link rel="stylesheet" href="site-prefs.css" />
   <script src="site-prefs.js?v=2"></script>
   <script src="site.js?v=12" defer></script>
@@ -275,7 +275,7 @@
       <div>
         <div id="stage"></div>
         <div class="hint">
-          <span class="lbl">Click floor — place part · Drag — orbit · Scroll — zoom</span>
+          <span class="lbl">Click floor — place part · Drag — orbit · Ctrl + scroll — zoom</span>
           <span class="lbl">Envelope R<span id="env">281</span> mm · 360° base · Binned <span id="binned">0</span></span>
         </div>
       </div>
@@ -1238,8 +1238,9 @@ el.addEventListener('pointermove', e => {
 });
 const releaseP = e => { if (down && moved < 5) { const p = groundAt(e); if (p) place(p.x, p.z); } down = null; };
 el.addEventListener('pointerup', releaseP);
-el.addEventListener('pointercancel', releaseP);
+el.addEventListener('pointercancel', () => { down = null; });   // the browser took the swipe to scroll the page
 el.addEventListener('wheel', e => {
+  if (!e.ctrlKey && !e.metaKey) return;   // a plain scroll over the arm scrolls the page; Ctrl or ⌘ (or a trackpad pinch) zooms
   e.preventDefault();
   orbit.radius = clamp(orbit.radius + e.deltaY * .5, cam.minDistance, cam.maxDistance);
   applyCam();
@@ -1558,9 +1559,20 @@ $('btn-export').addEventListener('click', exportProgram);
 /* ═══ § LOOP ══════════════════════════════════════════════════════════ */
 let last = performance.now(), acc = 0;
 
+/* Draws only while the arm is on screen and something is happening: a sequence running, a joint moving,
+   or an input in the last three seconds. An idle arm costs nothing while the page is read or scrolled. */
+let awakeUntil = last + 3000, onScreen = true, pose = '';
+const wake = () => { awakeUntil = performance.now() + 3000; };
+['pointerdown', 'pointermove', 'input', 'click', 'keydown'].forEach(t => document.addEventListener(t, wake, { passive: true }));
+addEventListener('cl-themechange', wake); el.addEventListener('wheel', wake, { passive: true });
+new ResizeObserver(wake).observe(stage);
+new IntersectionObserver(es => { onScreen = es[es.length - 1].isIntersecting; if (onScreen) wake(); }).observe(stage);
+
 function loop(now) {
   const dt = Math.min((now - last) / 1000, .05); last = now;
+  if (!W.seq && (now > awakeUntil || !onScreen)) { requestAnimationFrame(loop); return; }
   step(dt);
+  const p = W.yaw + '|' + W.angles + '|' + W.gap; if (p !== pose) { pose = p; wake(); }
 
   enforceFloor(W.angles, tcpLength(W.gap));   // last-line backstop: whatever set
                                                // W.angles this frame, it never draws

@@ -116,7 +116,7 @@ class CadViewer {
     this.tip = el('div', { class: 'cad-tip', 'aria-hidden': 'true' });
     this.sel = el('p', { class: 'cad-sel', 'aria-live': 'polite' });
     this.tip.hidden = true; this.sel.hidden = true;
-    this.hint = el('p', { class: 'cad-hint' }, 'Drag to rotate, scroll or pinch to zoom, right-drag to pan. Click a part to see what it is.');
+    this.hint = el('p', { class: 'cad-hint' }, 'Drag to rotate, hold Ctrl (or ⌘) and scroll to zoom, right-drag to pan. Click a part to see what it is.');
     this.stage.append(this.loading, this.tip, this.sel);
 
     const bar = el('div', { class: 'cad-bar' });
@@ -149,7 +149,7 @@ class CadViewer {
       this.gate = el('button', { type: 'button', class: 'cad-gate' }, '<span>Tap to explore in 3D</span>');
       this.gate.addEventListener('click', () => { this.controls.enabled = true; this.gate.remove(); });
       this.stage.append(this.gate);
-      this.hint.textContent = 'Drag to rotate, pinch to zoom, two-finger drag to pan. Tap a part to see what it is.';
+      this.hint.textContent = 'Swipe sideways to rotate, pinch to zoom, two-finger drag to pan. Tap a part to see what it is.';
     }
   }
 
@@ -176,6 +176,10 @@ class CadViewer {
 
     this.camera = new THREE.PerspectiveCamera(32, 1, 0.001, 20);
     this.controls = new OrbitControls(this.camera, renderer.domElement);
+    // the page keeps its own scrolling over the model: a plain wheel scrolls the page (Ctrl or ⌘ zooms), and a
+    // vertical swipe scrolls it too (sideways swipes and two fingers go to the model)
+    this.stage.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) e.stopPropagation(); }, { capture: true, passive: true });
+    renderer.domElement.style.touchAction = 'pan-y';
     this.controls.enableDamping = true; this.controls.dampingFactor = 0.08;
     this.controls.addEventListener('change', () => { this.dirty = true; });
     if (this.gate) this.controls.enabled = false;

@@ -16,8 +16,8 @@
 <link rel="modulepreload" href="./vendor/three/addons/objects/Sky.js" />
 <link rel="modulepreload" href="./vendor/three/addons/utils/BufferGeometryUtils.js" />
 <link rel="modulepreload" href="world-terrain.js" />
-<link rel="modulepreload" href="world.js" />
-<link rel="prefetch" href="tunnel.js" />
+<link rel="modulepreload" href="world.js?v=2" />
+<link rel="prefetch" href="tunnel.js?v=2" />
 <script>
 /* Start computing the landscape on a second thread straight away, while the page and three.js load.
    world.js collects the results (window.__terrain); if workers aren't available it does the work itself. */
@@ -34,7 +34,7 @@
 })();
 </script>
 <link rel="preload" href="fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="shell.css?v=10" />
+<link rel="stylesheet" href="shell.css?v=11" />
 <link rel="stylesheet" href="site-prefs.css" />
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
 <script src="site-prefs.js?v=2"></script>
@@ -66,7 +66,7 @@
     --paper-2:#EEF2F4;
     --ink:    #14202B;
     --ink-2:  #45535F;
-    --ink-3:  #75828D;
+    --ink-3:  #5F6C77;
     --rule:   #D9E0E5;
     --wind:   #1E3765;     /* University of Toronto blue */
     --wind-ink: #1E3765;
@@ -83,7 +83,7 @@
     --paper-2:#17212B;
     --ink:    #E8EDF1;
     --ink-2:  #A9B6C1;
-    --ink-3:  #7A8996;
+    --ink-3:  #8C9AA6;
     --rule:   #24313D;
     --wind: #7EA6E6;
     --wind-ink: #9DBBEE;
@@ -91,7 +91,7 @@
     --card: #141E28; --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 30px -18px rgba(0, 0, 0, .6);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 0; }   /* scrolling is the browser's own: it stops where the visitor stops */
   html { overflow-x: clip; }
   body { font-family: var(--f); font-size: 17px; line-height: 1.6; color: var(--ink); background: #CFDCE6; overflow-x: clip; }
   html[data-theme="dark"] body { background: #0A1220; }
@@ -100,7 +100,12 @@
   a:hover { text-decoration-color: currentColor; }
   :focus-visible { outline: 2px solid var(--wind); outline-offset: 3px; border-radius: 2px; }
 
-  #world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+  /* 100vh is the tall viewport on phones, so a sliding toolbar never resizes the scene */
+  #still, #world, #tunnel { position: fixed; left: 0; top: var(--bar-h); width: 100%; height: calc(100vh - var(--bar-h)); display: block; z-index: 0; }   /* under the header: an opaque bar over a canvas makes Chrome misplace the picture */
+  #still { background: #CFDCE6 url(img/story-light.webp) center / cover no-repeat; }   /* the first view, until the 3D is ready */
+  html[data-theme="dark"] #still { background: #0A1220 url(img/story-dark.webp) center / cover no-repeat; }
+  @media (max-aspect-ratio: 4/5) { #still { background-image: url(img/story-phone-light.webp); } html[data-theme="dark"] #still { background-image: url(img/story-phone-dark.webp); } }
+  #world { opacity: 0; transition: opacity .6s ease; } #world.on { opacity: 1; }
   body.no3d #world { display: none; }
   body.no3d .opener { background: linear-gradient(#7FA3CC, #E9C7A6); }
   html[data-theme="dark"] body.no3d .opener { background: linear-gradient(#050A16, #1B2A47); }
@@ -110,12 +115,8 @@
     position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--bar-h);
     display: flex; align-items: center; gap: .8rem;
     padding: 0 clamp(16px, 3vw, 32px);
-    transition: background-color .35s, box-shadow .35s;
+    background: var(--paper); border-bottom: 1px solid var(--rule);
   }
-  .bar.solid { background: color-mix(in srgb, var(--paper) 95%, transparent); box-shadow: 0 1px 0 var(--rule); }
-  /* over the scene: a soft wash of paper behind the bar, so its labels read against trees and towers */
-  .bar::before { content: ""; position: absolute; inset: 0 0 -26px 0; z-index: -1; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--paper) 78%, transparent), color-mix(in srgb, var(--paper) 48%, transparent) 55%, transparent); transition: opacity .35s; }
-  .bar.solid::before { opacity: 0; }
   .bar a, .bar button { white-space: nowrap; }
   .bar-name { font-weight: 700; font-size: 1.15rem; letter-spacing: -.01em; text-decoration: none; }
   .bar-right { margin-left: auto; display: flex; align-items: center; gap: .4rem; }
@@ -136,8 +137,7 @@
 
   /* the journey: five stops with the wind's position between them, and today's wind in Toronto */
   .journey { position: fixed; right: clamp(16px, 3vw, 32px); bottom: 20px; z-index: 40; display: flex; align-items: center; gap: .9rem;
-    padding: .5rem .8rem .65rem; border-radius: 14px; background: color-mix(in srgb, var(--paper) 82%, transparent); box-shadow: 0 1px 0 var(--rule), 0 10px 30px -16px rgba(10, 25, 40, .4);
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: opacity .5s; }
+    padding: .5rem .8rem .65rem; border-radius: 14px; background: var(--paper); border: 1px solid var(--rule); transition: opacity .5s; }
   body.loading .journey { opacity: 0; pointer-events: none; }
   .jr-wx { display: none; align-items: center; gap: .35rem; padding-left: .9rem; border-left: 1px solid var(--rule); color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .jr-wx.on { display: inline-flex; }
@@ -170,7 +170,7 @@
   main { position: relative; z-index: 2; }
   .opener { position: relative; min-height: 100svh; display: flex; align-items: flex-end; padding: calc(var(--bar-h) + 2rem) clamp(16px, 6vw, 96px) clamp(48px, 10vh, 110px); pointer-events: none; }
   .opener > * { pointer-events: auto; }
-  .opener-text { max-width: 40rem; }
+  .opener-text { position: relative; max-width: 40rem; padding: 1.4rem 1.6rem 1.6rem; border-radius: 14px; background: var(--paper); }   /* text on a solid colour, never straight on the scene */
   .coords { font-size: .9rem; font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; display: flex; gap: .8rem; align-items: center; margin-bottom: .6rem; }
   .coords b { font-weight: 700; color: var(--ink); }
   .place {
@@ -178,22 +178,9 @@
     font-size: clamp(3.6rem, 11vw, 9.5rem);
   }
   .opener .lede { margin-top: 1rem; font-size: clamp(1.1rem, 1.9vw, 1.35rem); line-height: 1.45; max-width: 32rem; color: var(--ink); }
-  /* text on the scene: a soft halo instead of a box */
-  .opener .place, .opener .lede, .opener .coords { text-shadow: 0 0 22px color-mix(in srgb, var(--paper) 75%, transparent), 0 0 2px color-mix(in srgb, var(--paper) 60%, transparent); }
-  html[data-theme="dark"] .opener .place, html[data-theme="dark"] .opener .lede, html[data-theme="dark"] .opener .coords { text-shadow: 0 0 22px rgba(5, 10, 20, .8); }
-
-  /* a soft wash of paper behind opener text, so it reads over any terrain */
-  .opener::before { content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(120% 90% at 0% 100%, color-mix(in srgb, var(--paper) 78%, transparent) 0%, color-mix(in srgb, var(--paper) 35%, transparent) 38%, transparent 62%); }
-  .hero::before { background: radial-gradient(90% 110% at 0% 50%, color-mix(in srgb, var(--paper) 80%, transparent) 0%, color-mix(in srgb, var(--paper) 40%, transparent) 40%, transparent 66%); }
-  html[data-theme="dark"] .opener::before { background: radial-gradient(120% 90% at 0% 100%, rgba(6,10,18,.72) 0%, rgba(6,10,18,.3) 40%, transparent 64%); }
-  html[data-theme="dark"] .hero::before { background: radial-gradient(90% 110% at 0% 50%, rgba(6,10,18,.72) 0%, rgba(6,10,18,.3) 42%, transparent 68%); }
-  .opener-text { position: relative; }
   .hero { align-items: center; }
   .hero .place { font-size: clamp(4.2rem, 13vw, 11.5rem); }
-  /* the opening summary: larger, on a soft panel so it reads over any part of the scene */
-  .hero .opener-text { padding: 1.4rem 1.6rem 1.6rem; margin-left: -1.6rem; border-radius: 18px; max-width: 44rem;
-    background: color-mix(in srgb, var(--paper) 72%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .hero .opener-text { max-width: 44rem; }
   html body main .hero .lede.lede { font-size: clamp(1.2rem, 1.7vw, 1.45rem) !important; line-height: 1.45 !important; max-width: 38rem; }
   .interests { list-style: none; display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1rem; }
   .interests li { padding: .35rem .8rem; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent); background: color-mix(in srgb, var(--paper) 80%, transparent); }
@@ -201,14 +188,13 @@
   .hero-note { display: flex; align-items: center; gap: .55rem; margin-top: 1rem; }
   html body main .hero .hero-note { font-size: var(--t-small) !important; font-weight: 700 !important; color: var(--ink) !important; }
   .hero-note i { width: 9px; height: 9px; border-radius: 50%; background: var(--done); box-shadow: 0 0 0 4px color-mix(in srgb, var(--done) 25%, transparent); }
-  @media (max-width: 860px) { .hero .opener-text { margin-left: 0; padding: 1.1rem 1.2rem 1.3rem; } }
+  @media (max-width: 860px) { .opener-text { width: 100%; padding: 1.1rem 1.2rem 1.3rem; } }
   /* phones: keep the Rockies summit in view; the interests stay in the sentence, the tags drop out */
   @media (max-width: 560px) {
     .hero { align-items: flex-end; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
-    .hero .opener-text { padding: 1rem 1.05rem 1.1rem; background: color-mix(in srgb, var(--paper) 84%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
     .hero .btn.ghost { display: none; }
     .hero .interests { display: none; }
-    html body main .hero .lede.lede { font-size: .95rem !important; }
+    html body main .hero .lede.lede { font-size: 1.0625rem !important; }
     .hero .place { font-size: 2.6rem; }
     .hero-actions { margin-top: 1.1rem; }
     .hero-actions .btn { padding: .65rem 1rem; }
@@ -321,8 +307,6 @@
   @media (max-width: 860px) {
     :root { --sheet-w: 100%; }
     .hero { align-items: flex-end; }
-    .opener::before, .hero::before { background: linear-gradient(to top, color-mix(in srgb, var(--paper) 88%, transparent) 0%, color-mix(in srgb, var(--paper) 55%, transparent) 32%, transparent 58%); }
-    html[data-theme="dark"] .opener::before, html[data-theme="dark"] .hero::before { background: linear-gradient(to top, rgba(6,10,18,.85) 0%, rgba(6,10,18,.45) 34%, transparent 60%); }
     .scroll-cue { display: none; }
     .sheet, .opener + .sheet, .sheet:has(+ .opener), footer { border-radius: 18px 18px 0 0; box-shadow: none; }
     .sheet + .sheet { border-radius: 0; }
@@ -340,12 +324,12 @@
     .trio { grid-template-columns: 1fr 1fr; }
     .board-grid div { padding: .1rem .6rem; }
   }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .scroll-cue::after { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .scroll-cue::after { animation: none; } }
 
   /* ── cover: the name in a wind tunnel ──────────────────── */
   body.loading { overflow: hidden; }
   #cover { position: fixed; inset: 0; z-index: 200; color: #EEEBE4; overflow: hidden; background: transparent; touch-action: none; }   /* no pinch-zoom on the cover */
-  html:not(.js) #cover { display: none; }
+  html:not(.js) #cover, html.skip #cover { display: none; }
   #cover canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #cover .cv-top, #cover .cv-bot { transition: opacity .35s ease, transform .5s cubic-bezier(.7,0,.2,1); }
   #cover.leaving .cv-top, #cover.leaving .cv-bot { opacity: 0; transform: translateY(-12px); }
@@ -405,14 +389,11 @@
   body.loading .hero .coords, body.loading .hero .place, body.loading .hero .lede, body.loading .hero .hero-actions { opacity: 0; transform: translateY(40px); }
   .hero .place { transition-delay: .08s; } .hero .lede { transition-delay: .16s; } .hero .hero-actions { transition-delay: .24s; }
   @media (prefers-reduced-motion: reduce) { #cover, #letters, .hero .place, .hero .lede, .hero .coords, .hero .hero-actions { transition: opacity .3s !important; } #cover.out { transform: none; } }
-  html.lenis, html.lenis body { height: auto; }
-  .lenis.lenis-smooth { scroll-behavior: auto !important; }
-  .lenis.lenis-stopped { overflow: hidden; }
 
   /* ── TYPE SYSTEM: the only sizes, weights and colours text uses in the story ─────────────
      sizes   display · h2 · h3 · lead · body · small      weights 400 and 700      colours ink and ink-2
      (blue is kept for links, markers and progress, never for text) */
-  :root { --t-display: clamp(3.2rem, 9vw, 7.5rem); --t-h2: clamp(1.9rem, 3.2vw, 2.5rem); --t-h3: 1.25rem; --t-lead: 1.1875rem; --t-body: 1.0625rem; --t-small: .9375rem; }
+  :root { --t-display: clamp(2.9rem, 6.4vw, 5.25rem); --t-h2: clamp(1.9rem, 3.2vw, 2.5rem); --t-h3: 1.25rem; --t-lead: 1.1875rem; --t-body: 1.0625rem; --t-small: .9375rem; }
   html body main, html body .bar { font-weight: 400 !important; }
   html body main :is(p, li, dd, dt, td, th, span, small, figcaption, a, em, i, div, b, strong) { font-size: inherit !important; font-weight: inherit !important; font-style: normal !important; letter-spacing: 0 !important; }
   html body main :is(.sheet, .opener-text) { font-size: var(--t-body) !important; line-height: 1.6 !important; color: var(--ink) !important; }
@@ -448,9 +429,9 @@
   @media (max-width: 860px) { .office-tab { display: none !important; } .nav-office { display: block; } }
 
   /* ── the Delft tunnel: a second 3D layer (tunnel.js) that fades in over the landscape for three sections ── */
-  #tunnel { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; opacity: 0; pointer-events: none; }
+  #tunnel { opacity: 0; pointer-events: none; }
   .stage { position: relative; min-height: 100svh; display: flex; align-items: flex-end; padding: calc(var(--bar-h) + 2rem) clamp(16px, 6vw, 96px) clamp(96px, 14vh, 140px); pointer-events: none; }
-  .stage-text { max-width: 26rem; padding: 1.1rem 1.3rem 1.2rem; border-radius: 14px; background: color-mix(in srgb, var(--paper) 78%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); pointer-events: auto; }
+  .stage-text { max-width: 26rem; padding: 1.1rem 1.3rem 1.2rem; border-radius: 14px; background: var(--paper); pointer-events: auto; }
   .stage-text h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.1; letter-spacing: -.02em; color: var(--ink); }
   .stage-text p { margin-top: .5rem; font-size: 1rem; line-height: 1.5; color: var(--ink-2); }
   /* without the tunnel (no WebGL, or still loading far away): the team's photo from the tunnel */
@@ -460,8 +441,17 @@
 </style>
 </head>
 <body data-page="story" class="loading">
-<script>try { history.scrollRestoration = 'manual'; if ((performance.getEntriesByType('navigation')[0] || {}).type === 'reload') { if (location.hash) history.replaceState(null, '', location.pathname + location.search); scrollTo(0, 0); addEventListener('load', function () { scrollTo(0, 0); setTimeout(function () { scrollTo(0, 0); }, 0); }); } } catch (e) {}</script>
+<script>
+try {
+  var nt = (performance.getEntriesByType('navigation')[0] || {}).type;
+  // arriving from another page of this site: no cover, the page is there at once (and Back returns to where you were)
+  window.__skipCover = nt !== 'reload' && !!document.referrer && new URL(document.referrer).origin === location.origin && (sessionStorage.getItem('cl-entered') === '1' || !!location.hash);
+  if (window.__skipCover) { document.documentElement.classList.add('skip'); document.body.classList.remove('loading'); }
+  else { history.scrollRestoration = 'manual'; if (nt === 'reload' && location.hash) history.replaceState(null, '', location.pathname + location.search); }
+} catch (e) {}
+</script>
 
+<div id="still" aria-hidden="true"></div>
 <canvas id="world" aria-hidden="true"></canvas>
 <canvas id="tunnel" aria-hidden="true"></canvas>
 <div id="cover" role="dialog" aria-label="Welcome">
@@ -752,6 +742,11 @@
 <!-- page logic that works without 3D: scroll state, route, running board -->
 <script>
 (function () {
+  // a reload starts at the top, under the cover; once the visitor is in, nothing moves the page
+  function top() { if (document.body.classList.contains('loading') && !location.hash && scrollY) scrollTo({ top: 0, behavior: 'instant' }); }
+  if (!window.__skipCover) { top(); addEventListener('load', function () { top(); setTimeout(top, 0); setTimeout(top, 120); }); }
+})();
+(function () {
   'use strict';
   var sections = [].slice.call(document.querySelectorAll('main > section'));
   var stops = [].slice.call(document.querySelectorAll('#route a'));
@@ -791,9 +786,9 @@
       M.chapter[k] = { start: first < 0 ? 0 : M.top[first], opener: opener < 0 ? null : M.top[opener] };
     });
   }
-  var shown = { stop: -1, solid: null, dot: '' };
+  var shown = { stop: -1, dot: '' };
   function update() {
-    var y = scrollY, vh = innerHeight, K = M.K, i = 0;
+    var y = Math.max(0, scrollY), vh = innerHeight, K = M.K, i = 0;
     while (i < K.length - 1 && y >= K[i + 1]) i++;
     var f = i < K.length - 1 ? (y - K[i]) / Math.max(1, K[i + 1] - K[i]) : 0;
     S.u = Math.min(sections.length - 1, i + Math.min(1, Math.max(0, f)));
@@ -823,20 +818,18 @@
       if (tx !== shown.dot) dot.style.transform = shown.dot = tx;
     }
     tunnel(y, vh);
-    var solid = S.sheetCover > .15 || innerWidth <= 860 && y > vh * .6;
-    if (solid !== shown.solid) bar.classList.toggle('solid', shown.solid = solid);
   }
   /* the Delft tunnel: fade the tunnel layer in over the landscape across its sections, choose its shot,
-     load it once the reader is in Toronto, and let the landscape rest while the tunnel covers it */
+     load it once the reader is in Calgary, and let the landscape rest while the tunnel covers it */
   var stages = [].slice.call(document.querySelectorAll('.stage')), tunnelCv = document.getElementById('tunnel');
   var Tn = window.__tunnel = window.__tunnel || { op: 0, t: 0, sheet: false }, tunnelAsked = false, tunnelOp = -1;
   function tunnel(y, vh) {
     if (!stages.length || !M.st) return;
     var n = stages.length, top = M.st[0] - y, bot = M.st[n] - y;
     if (document.body.classList.contains('no3d')) document.body.classList.add('no-tunnel');
-    if (!tunnelAsked && (S.stop >= 2 || top < vh * 3) && S.has3d) {
+    if (!tunnelAsked && (S.stop >= 1 || top < vh * 3) && S.has3d) {
       tunnelAsked = true;
-      import('./tunnel.js').catch(function () { document.body.classList.add('no-tunnel'); });
+      import('./tunnel.js?v=2').catch(function () { document.body.classList.add('no-tunnel'); });
     }
     if (Tn.failed) document.body.classList.add('no-tunnel');
     var op = Math.min(1, Math.max(0, (vh - top) / (vh * .6)), Math.max(0, bot / (vh * .6)));
@@ -850,7 +843,7 @@
   function phoneOpeners() { var ops = []; sections.forEach(function (s, k) { if (!M.sheet[k]) ops.push({ k: k, top: s.offsetTop, bot: s.offsetTop + s.offsetHeight }); }); return ops; }
   var raf = 0, OPS = [];
   function relayout() { measure(); OPS = phoneOpeners(); update(); }
-  addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; update(); }); }, { passive: true });
+  addEventListener('scroll', function () { Tn.scrolledAt = performance.now(); if (!raf) raf = requestAnimationFrame(function () { raf = 0; update(); }); }, { passive: true });
   addEventListener('resize', relayout);
   addEventListener('load', relayout);
   if ('ResizeObserver' in window) { var ro = new ResizeObserver(relayout); ro.observe(document.querySelector('main')); ro.observe(routeEl); }
@@ -890,6 +883,7 @@
    Entering: the letters break into particles that the wind carries off, and the dark screen itself is
    blown away in streaks, gust by gust, uncovering the Rockies while the camera dives in. */
 (function () {
+  if (window.__skipCover) { document.getElementById('cover').remove(); return; }
   var S = window.__story, cover = document.getElementById('cover'), btn = document.getElementById('cv-enter');
   var fill = document.getElementById('cv-fill'), pct = document.getElementById('cv-pct'), word = document.getElementById('cv-word');
   var veil = document.getElementById('veil'), flow = document.getElementById('flow'), letters = document.getElementById('letters');
@@ -1049,6 +1043,8 @@
     if (ex >= 0) exitFrame(ex, dt);
   }
 
+  function toHash() { try { history.scrollRestoration = 'auto'; } catch (e) {} var el = location.hash && document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView({ behavior: 'instant' }); }
+
   // ── the way in ───────────────────────────────────────────────
   var BANDS = 26, delays = [];
   for (var b = 0; b < BANDS; b++) delays.push(.12 + .22 * Math.abs(Math.sin(b * 1.7)) + (b % 4) * .035 + Math.random() * .06);
@@ -1081,8 +1077,8 @@
     if (ex > 1.45) vx.clearRect(0, 0, W, H);
     // 3. streamlines thin out into the scene
     flow.style.opacity = String(Math.max(0, 1 - Math.max(0, ex - .9) / .7));
-    if (ex > .55 && document.body.classList.contains('loading')) { document.body.classList.remove('loading'); if (window.__lenis) window.__lenis.start(); }
-    if (ex > 1.75) { running = false; cover.remove(); if (location.hash) { var el = document.querySelector(location.hash); if (el) el.scrollIntoView(); } }
+    if (ex > .55 && document.body.classList.contains('loading')) { document.body.classList.remove('loading'); toHash(); }   // before the visitor can scroll, never after
+    if (ex > 1.75) { running = false; cover.remove(); }
   }
 
   // progress ring: follows the 3D build, never jumps
@@ -1090,25 +1086,20 @@
   function progress() {
     if (entered) return;
     requestAnimationFrame(progress);
-    var target = S.has3d || document.body.classList.contains('no3d') ? 1 : (S.buildProgress || 0) * .97;
-    shown += (target - shown) * .12; if (target === 1 && shown > .985) shown = 1;
+    var target = S.has3d || S.openAnyway || document.body.classList.contains('no3d') ? 1 : (S.buildProgress || 0) * .97;
+    shown += (target - shown) * (target === 1 ? .45 : .22); if (target === 1 && shown > .985) shown = 1;
     fill.style.transform = 'scaleX(' + shown.toFixed(3) + ')';
     if (!ready) pct.textContent = Math.round(shown * 100) + '%';
     if (shown === 1 && !ready) {
       ready = true; btn.disabled = false; btn.classList.add('ready'); cover.classList.add('ready'); word.textContent = 'Enter the story'; pct.remove(); btn.removeAttribute('aria-label');
-      // straight in only when arriving from another page of this site; a reload (Ctrl+R) or a fresh visit shows the cover
-      var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type, fromSite = false, seen = false;
-      try { seen = sessionStorage.getItem('cl-entered') === '1'; fromSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
-      if (nav !== 'reload' && seen && fromSite) enter(true);
-      else if (nav !== 'reload' && location.hash && fromSite) enter(true);
     }
   }
-  function enter(quick) {
+  function enter() {
     if (!ready || entered) return; entered = true;
     try { sessionStorage.setItem('cl-entered', '1'); } catch (e) {}
-    if (!quick && window.__sound) window.__sound.enter();          // the whoosh, and the score fading in (this click unlocks audio)
-    if (reduce || quick) {                                         // reduced motion, or already seen this visit: straight in
-      if (quick && location.hash) { var el = document.querySelector(location.hash); if (el) requestAnimationFrame(function () { el.scrollIntoView(); }); } cover.classList.add('leaving'); S.coverOpaque = false; S.introStart = performance.now(); document.body.classList.remove('loading'); if (window.__lenis) window.__lenis.start(); running = false; cover.remove(); return; }
+    if (window.__sound) window.__sound.enter();          // the whoosh, and the score fading in (this click unlocks audio)
+    if (reduce) {                                         // reduced motion, or already seen this visit: straight in
+      cover.classList.add('leaving'); S.coverOpaque = false; S.introStart = performance.now(); document.body.classList.remove('loading'); toHash(); running = false; cover.remove(); return; }
     // the streams rush into the button for a beat, then the name is blown apart
     btn.classList.add('firing'); gatherT0 = performance.now();
     setTimeout(function () {
@@ -1120,7 +1111,7 @@
     }, 380);
   }
   // only the button opens the site (Enter/Space work on it once focused)
-  btn.addEventListener('click', function () { enter(false); });
+  btn.addEventListener('click', enter);
   btn.addEventListener('pointerenter', function () { hoverOn = ready; });
   btn.addEventListener('pointerleave', function () { hoverOn = false; });
   btn.addEventListener('focus', function () { hoverOn = ready; }); btn.addEventListener('blur', function () { hoverOn = false; });
@@ -1135,26 +1126,12 @@
     clearTimeout(rt); rt = setTimeout(function () { if (VW() !== bw || Math.abs(VH() - bh) > 140) build(); }, 150);
   });
   requestAnimationFrame(progress);
+  // nobody waits long: after two seconds the way in opens on the still picture, and the 3D fades in when it is ready
+  setTimeout(function () { S.openAnyway = true; }, 1800);
 })();
 </script>
-<script src="vendor/lenis.min.js"></script>
-<script>
-/* Inertia scrolling on desktop: wheel and trackpad input glide instead of stepping, so the camera moves smoothly.
-   Touch devices keep native scrolling. Paused while the cover is up. */
-(function () {
-  if (!window.Lenis || matchMedia('(pointer: coarse)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var lenis = window.__lenis = new Lenis({ lerp: .085, wheelMultiplier: .9 });
-  if (document.body.classList.contains('loading')) lenis.stop();
-  (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(performance.now());
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest('a[href^="#"]'); if (!a) return;
-    var el = a.getAttribute('href') === '#top' ? 0 : document.querySelector(a.getAttribute('href')); if (el === null) return;
-    e.preventDefault(); lenis.scrollTo(el, { duration: 1.8, easing: function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; } });
-  });
-})();
-</script>
-<script type="module" src="world.js"></script>
-<script src="sound.js" defer></script>
+<script type="module" src="world.js?v=2"></script>
+<script src="sound.js?v=2" defer></script>
 <script>
   setTimeout(function () { if (!window.__story.has3d) document.body.classList.add('no3d'); }, 30000);
 </script>

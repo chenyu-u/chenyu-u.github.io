@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="js">
+<html lang="en" class="js home">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -14,15 +14,14 @@
 } }
 </script>
 <link rel="modulepreload" href="./vendor/three/three.module.min.js" />
-<link rel="modulepreload" href="vawt.js?v=7" />
+<link rel="modulepreload" href="vawt.js?v=8" />
 <link rel="modulepreload" href="./vendor/three/addons/loaders/RGBELoader.js" />
 <link rel="modulepreload" href="./vendor/three/addons/geometries/RoundedBoxGeometry.js" />
 <link rel="modulepreload" href="./vendor/three/addons/utils/BufferGeometryUtils.js" />
-<link rel="modulepreload" href="./vendor/three/addons/environments/RoomEnvironment.js" />
 <link rel="preload" href="fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="site.css?v=15" />
-<link rel="stylesheet" href="shell.css?v=10" />
+<link rel="stylesheet" href="site.css?v=16" />
+<link rel="stylesheet" href="shell.css?v=11" />
 <link rel="stylesheet" href="site-prefs.css" />
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
 <script src="site-prefs.js?v=2"></script>
@@ -32,14 +31,23 @@
   /* the cover fills while the page and the 3D wind tunnel load; a reload always starts at the top */
   window.__story = { has3d: false, buildProgress: 0 };
   window.__home = { s: 0 };
-  try { history.scrollRestoration = 'manual'; if ((performance.getEntriesByType('navigation')[0] || {}).type === 'reload' && location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  try {
+    var nt = (performance.getEntriesByType('navigation')[0] || {}).type;
+    if (sessionStorage.getItem('cl-reload') === '1') { sessionStorage.removeItem('cl-reload'); nt = 'reload'; }
+    // arriving from another page of this site: no cover, the page is there at once (and Back returns to where you were)
+    window.__skipCover = nt !== 'reload' && !!document.referrer && new URL(document.referrer).origin === location.origin && (sessionStorage.getItem('cl-entered') === '1' || !!location.hash);
+    if (window.__skipCover) document.documentElement.classList.add('skip');
+    else { history.scrollRestoration = 'manual'; if (nt === 'reload' && location.hash) history.replaceState(null, '', location.pathname + location.search); }
+  } catch (e) {}
 </script>
 <!--
   HOME
   The wind cover (shared with story.html) opens onto a full-screen 3D wind tunnel (vawt.js): the design
   team's vertical-axis turbine, put together by an overhead crane as you scroll through six stations
-  (welcome, experience, projects, story, resume, contact). Each station is a short column of text set on
-  the scene over a soft scrim; phones and portrait tablets show it along the bottom. Detail lives on
+  (welcome, experience, projects, story, resume, contact). Scrolling is the browser's own: no snapping and
+  no script that moves the page, so it stops where the visitor stops. Text always sits on a solid colour:
+  a card beside the turbine on wide screens; on phones and portrait tablets the scene has its own window
+  under the header and the text scrolls beneath it. Detail lives on
   projects.html, experience.html, life.html, resume.html and coursework.html. Header and footer: tools/shell.mjs.
 -->
 <style>
@@ -98,43 +106,34 @@
   @keyframes cvPulse { from { box-shadow: 0 0 0 0 rgba(174,203,247,.9), 0 0 60px rgba(110,156,232,.8); } to { box-shadow: 0 0 0 46px rgba(174,203,247,0), 0 0 0 rgba(110,156,232,0); } }
   #cover.leaving .cv-enter { opacity: 0; transform: translateX(var(--btn-x, -50%)) scale(1.25); transition: opacity .3s .05s, transform .5s cubic-bezier(.2,.8,.2,1); }
   @media (max-width: 640px) { .cv-line { font-size: 1rem; } .cv-enter { height: 54px; min-width: 210px; } .cv-top span { display: none; } }
-  /* ── home: one full-screen 3D wind tunnel (vawt.js). Each station is a short column of text set straight
-     onto the scene, over a soft scrim on its side (desktop) or along the bottom (phones); no cards ── */
-  :root { --tun: #8A9098; --sc: 246,247,246; --pn-ink: #15181C; --pn-ink2: #48505A; --pn-line: rgba(21,24,28,.14); --pn-acc: #1E3765; --pn-btn: #15181C; --pn-btn-ink: #FFFFFF; --pn-bg: rgba(246,247,246,.86); --new-bg: #F0C02E; --new-ink: #2B2203; --mono: 'IBM Plex Mono', ui-monospace, monospace; }
-  html[data-theme="dark"] { --tun: #07090C; --sc: 9,11,14; --pn-ink: #F3F5F7; --pn-ink2: #A7B0BA; --pn-line: rgba(243,245,247,.16); --pn-acc: #9DBBEE; --pn-btn: #F3F5F7; --pn-btn-ink: #0D1014; --pn-bg: rgba(12,15,19,.78); --new-bg: #E3B12A; --new-ink: #241B00; }
-  html:has(body[data-page="home"]) { scroll-padding-top: 0; scroll-snap-type: y proximity; }
+  html.skip #cover, html.skip body.loading::after { display: none; }
+  /* ── home: a 3D wind tunnel (vawt.js) behind six stations of text. No scroll snapping, nothing hidden while
+     scrolling, and no text set straight on the picture ── */
+  :root { --tun: #6F757C; --pn-card: #FFFFFF; --pn-ink: #15181C; --pn-ink2: #434A53; --pn-line: rgba(21,24,28,.16); --pn-acc: #1E3765; --pn-btn: #15181C; --pn-btn-ink: #FFFFFF; --head: 64px; --win: 40vh; }
+  @supports (height: 1svh) { :root { --win: clamp(210px, 40svh, 560px); } }   /* svh: the same height whether or not the phone's toolbar is showing */
+  html[data-theme="dark"] { --tun: #07090C; --pn-card: #11151A; --pn-ink: #F3F5F7; --pn-ink2: #B9C1CA; --pn-line: rgba(243,245,247,.18); --pn-acc: #9DBBEE; --pn-btn: #F3F5F7; --pn-btn-ink: #0D1014; }
+  html.home { scroll-padding-top: 0; }
   body[data-page="home"] { background: var(--tun); }
-  body[data-page="home"] .site-bar { position: fixed; left: 0; right: 0; background: transparent; border-bottom-color: transparent; transition: background .3s; }
-  body[data-page="home"] .site-bar::before { content: ""; position: absolute; inset: 0 0 -28px; z-index: -1; pointer-events: none; background: linear-gradient(rgba(var(--sc),.82), rgba(var(--sc),0)); }
+  body[data-page="home"] .site-bar { position: fixed; left: 0; right: 0; }
   body[data-page="home"] .foot-main { display: none; }
-  body[data-page="home"] .site-foot { position: relative; z-index: 4; scroll-snap-align: end; padding-top: 1.5rem; }
+  body[data-page="home"] .site-foot { position: relative; z-index: 4; padding-top: 1.5rem; }
   body[data-page="home"] .foot-cols { margin-top: 0; }
-  body[data-page="home"] .site-foot::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 140px; pointer-events: none; background: linear-gradient(rgba(0,0,0,0), var(--paper-2)); }   /* the scene fades into the footer */
-  #tunnel { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; opacity: 0; transition: opacity .8s ease; }
+  @media (min-width: 761px) { body[data-page="home"] .site-foot { opacity: .999; } }   /* not quite opaque: Chrome otherwise shifts the canvas it partly covers */
+  /* the scene, and a still of it that shows until the 3D is ready (or instead of it). It starts under the header;
+     100vh is the tall viewport on phones, so a sliding toolbar never resizes it */
+  #still, #tunnel { position: fixed; left: 0; top: var(--head); width: 100%; height: calc(100vh - var(--head)); display: block; z-index: 0; }
+  #still { background: var(--tun) url(img/hall-light.webp) center / cover no-repeat; }
+  html[data-theme="dark"] #still { background-image: url(img/hall-dark.webp); }
+  #tunnel { opacity: 0; transition: opacity .5s ease; }
   #tunnel.on { opacity: 1; }
   body.no3d #tunnel { display: none; }
-  body.no3d { background: var(--tun) url(img/tunnel-light.webp) center / cover fixed no-repeat; }
-  html[data-theme="dark"] body.no3d { background-image: url(img/tunnel-dark.webp); }
-  /* the lens: a little vignette and film grain over the render, so it reads as a photograph */
-  .lens { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0,0,0,.28)); }
-  .lens::after { content: ""; position: absolute; inset: 0; opacity: .07; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
-  body.no3d .lens::after { display: none; }
-  /* the scrims: one per side, faded in for the station's side */
-  .scrim { position: fixed; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
-  .scrim.l { inset: 0 auto 0 0; width: min(700px, 52vw); background: linear-gradient(90deg, rgba(var(--sc),.88) 0%, rgba(var(--sc),.72) 45%, rgba(var(--sc),0) 100%); }
-  .scrim.r { inset: 0 0 0 auto; width: min(700px, 52vw); background: linear-gradient(270deg, rgba(var(--sc),.88) 0%, rgba(var(--sc),.72) 45%, rgba(var(--sc),0) 100%); }
-  .scrim.b { inset: auto 0 0 0; height: 64svh; background: linear-gradient(0deg, rgba(var(--sc),.97) 0%, rgba(var(--sc),.92) 48%, rgba(var(--sc),0) 100%); }
-  body[data-side="left"] .scrim.l, body[data-side="right"] .scrim.r { opacity: 1; }
-  body.loading .scrim, body.no3d .scrim { opacity: 0 !important; }
-  .js body.settling .st.cur .panel { opacity: 0; transform: translateY(18px); }   /* the crane is still catching up with the scroll */
 
   /* the stations */
   .stations { position: relative; z-index: 2; }
-  .st { min-height: 100svh; display: flex; align-items: center; padding: 88px clamp(24px, 5vw, 72px) 48px; scroll-snap-align: start; }
-  .st[data-side="right"] { justify-content: flex-end; padding-right: calc(clamp(24px, 5vw, 72px) + 96px); }
-  .panel { width: min(440px, 40vw); color: var(--pn-ink); transition: opacity .55s ease, transform .8s cubic-bezier(.2,.8,.15,1); }
-  .js .st:not(.cur) .panel { opacity: 0; transform: translateY(18px); }
-  body.loading .st .panel { opacity: 0; transform: translateY(18px); }
+  .st.st { scroll-margin-top: 0; }
+  .st { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 88px clamp(24px, 5vw, 72px) 48px; }
+  .st[data-side="right"] { justify-content: flex-end; padding-right: calc(clamp(24px, 5vw, 72px) + 116px); }
+  .panel { width: min(490px, 44vw); padding: 28px 30px 30px; border-radius: 10px; background: var(--pn-card); color: var(--pn-ink); }
   .panel h1, .panel h2 { color: var(--pn-ink); letter-spacing: -.028em; font-weight: 720; margin: 0 0 12px; text-wrap: balance; }
   .panel h1 { font-size: clamp(1.9rem, 2.6vw, 2.6rem); line-height: 1.06; }
   .panel h2 { font-size: clamp(1.6rem, 2.1vw, 2.1rem); line-height: 1.08; }
@@ -155,7 +154,7 @@
   .rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 16px; padding: 10px 0; border-top: 1px solid var(--pn-line); align-items: baseline; }
   .rows b { font-size: .96875rem; color: var(--pn-ink); font-weight: 650; }
   .rows span { grid-column: 1; font-size: .875rem; color: var(--pn-ink2); line-height: 1.4; }
-  .rows em { grid-column: 2; grid-row: 1; font-style: normal; font-weight: 600; font-size: .875rem; color: var(--pn-acc); text-align: right; max-width: 11rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+  .rows em { grid-column: 2; grid-row: 1; font-style: normal; font-weight: 700; font-size: .875rem; color: var(--pn-acc); text-align: right; max-width: 11rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
   .proj { margin-top: 4px; }
   .proj a { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--pn-line); text-decoration: none; }
   .proj img { width: 76px; height: 57px; object-fit: cover; border-radius: 6px; background: #EEF1F4; }
@@ -168,80 +167,61 @@
   .route li::before { content: ""; position: absolute; left: 0; top: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--pn-ink); }
   .route li:not(:last-child)::after { content: ""; position: absolute; left: 15px; right: 8px; top: 4px; border-top: 1.5px dashed var(--pn-line); }
   .route b { display: block; font-size: .96875rem; color: var(--pn-ink); }
-  .route span { display: block; font-size: .8125rem; line-height: 1.45; color: var(--pn-ink2); }
+  .route span { display: block; font-size: .875rem; line-height: 1.45; color: var(--pn-ink2); }
   .skills { margin-top: 4px; }
   .skills div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-top: 1px solid var(--pn-line); }
-  .skills dt { font-size: .8125rem; line-height: 1.75; font-weight: 650; color: var(--pn-acc); }
+  .skills dt { font-size: .875rem; line-height: 1.6; font-weight: 700; color: var(--pn-acc); }
   .skills dd { font-size: .9375rem; color: var(--pn-ink); line-height: 1.45; }
   .mail { display: inline-block; margin-top: 8px; font-size: clamp(1.15rem, 1.6vw, 1.4rem); font-weight: 700; letter-spacing: -.01em; word-break: break-word; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--pn-acc); }
   .minor { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin-top: 10px; font-size: .875rem; }
   .minor a { color: var(--pn-ink2) !important; text-underline-offset: 4px; }
 
 
-  /* the station rail and the build readout */
-  .rail { position: fixed; right: 26px; top: 50%; transform: translateY(-50%); z-index: 3; display: flex; flex-direction: column; align-items: flex-end; }
-  .rail a { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-height: 30px; padding-left: 12px; text-decoration: none; font-size: 12.5px; font-weight: 600; color: var(--pn-ink2); }
-  .rail a span { opacity: 0; transform: translateX(4px); transition: opacity .25s, transform .25s; }
-  .rail a::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .5; transition: transform .25s, opacity .25s; }
+  /* the section menu and the build readout, on solid boxes, in the strip to the right of the text cards */
+  .rail { position: fixed; right: 20px; top: 50%; transform: translateY(-50%); z-index: 3; display: flex; flex-direction: column; padding: 6px 0; border-radius: 10px; background: var(--pn-card); }
+  .rail a { display: flex; align-items: center; gap: 9px; min-height: 32px; padding: 0 14px 0 12px; text-decoration: none; font-size: 14px; color: var(--pn-ink2); }
+  .rail a::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: transparent; }
   .rail a.on, .rail a:hover { color: var(--pn-ink); }
-  .rail a.on span, .rail a:hover span { opacity: 1; transform: none; }
-  .rail a.on::after { opacity: 1; transform: scale(1.5); }
-  .hud { position: fixed; left: clamp(24px, 5vw, 72px); bottom: 26px; z-index: 3; pointer-events: none; font-size: 12.5px; line-height: 1.5; color: var(--pn-ink2); }
-  .hud-ticks { display: flex; gap: 4px; margin-bottom: 8px; }
-  .hud-ticks i { width: 22px; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--pn-ink2) 35%, transparent); transition: background .3s; }
-  .hud-ticks i.on { background: var(--pn-ink); }
+  .rail a.on { font-weight: 700; }
+  .rail a.on::before { background: var(--pn-acc); }
+  .hud { position: fixed; right: 20px; bottom: 22px; max-width: 158px; z-index: 1; pointer-events: none; padding: 9px 14px 10px; border-radius: 10px; background: var(--pn-card); font-size: 14px; line-height: 1.4; color: var(--pn-ink); }
+  .hud-ticks { display: flex; gap: 4px; margin-bottom: 6px; }
+  .hud-ticks i { width: 20px; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--pn-ink2) 30%, transparent); }
+  .hud-ticks i.on { background: var(--pn-acc); }
   .hud-steps li { display: none; } .hud-steps li.on { display: block; }
-  .hud-wx { margin-bottom: 2px; font-family: var(--mono); font-size: 11.5px; }
-  .cue { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 3; pointer-events: none; padding: 7px 14px; border-radius: 999px; background: var(--pn-bg); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 12.5px; font-weight: 600; color: var(--pn-ink); transition: opacity .4s; }
-  body:not([data-st="0"]) .cue, body.loading .cue, body.loading .hud, body.loading .rail, body.past-end .hud, body.past-end .rail, body.past-end .cue { opacity: 0; pointer-events: none; }
+  .hud-wx { margin-bottom: 4px; color: var(--pn-ink2); } .hud-wx:empty { display: none; }
+  .cue { position: fixed; right: 200px; bottom: 22px; z-index: 1; pointer-events: none; padding: 9px 16px; border-radius: 10px; background: var(--pn-card); font-size: 14px; font-weight: 700; color: var(--pn-ink); }
+  body:not([data-st="0"]) .cue, body.loading .cue, body.loading .hud, body.loading .rail, body.past-end .hud, body.past-end .rail, body.past-end .cue { visibility: hidden; }
   body.no3d .hud, body.no3d .cue { display: none; }
-  @media (max-height: 820px) and (min-width: 761px) { .rows li.x { display: none; } }
-  @media (max-height: 700px) and (min-width: 761px) { .st { padding-top: 76px; padding-bottom: 28px; } .panel .lead, .proj span span { font-size: .875rem; } .rows li, .proj a { padding: 7px 0; } .pbtns { margin-top: 14px; } }
+  body[data-page="home"] .office-tab { bottom: 132px; }
+  @media (max-width: 1000px), (max-height: 700px) { .hud, .cue { display: none; } body[data-page="home"] .office-tab { bottom: 22px; } }
+  @media (max-width: 860px) { .rail { display: none; } .st[data-side="right"] { padding-right: clamp(24px, 5vw, 72px); } .panel { width: min(490px, 56vw); } }
 
-  /* phones and portrait tablets: the scene fills the screen; the text sits at the bottom over a soft scrim */
+  /* phones and portrait tablets: the scene in a window under the header, the text on the page beneath it */
   @media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
-    .scrim.l, .scrim.r { display: none; }
-    body:not(.loading):not(.past-end):not(.no3d) .scrim.b { opacity: 1; }
-    .st, .st[data-side="right"] { align-items: flex-end; justify-content: flex-start; padding: 0 20px calc(22px + env(safe-area-inset-bottom)); }
-    .panel { width: 100%; max-width: 560px; }
-    .panel h1 { font-size: clamp(1.5rem, 6.6vw, 2rem); margin-bottom: 8px; }
-    .panel h2 { font-size: clamp(1.4rem, 6vw, 1.8rem); margin-bottom: 8px; }
-    .panel p, .panel .lead { font-size: .9375rem; line-height: 1.5; }
-    .rail, .cue { display: none; }
-    .hud { top: calc(64px + env(safe-area-inset-top)); bottom: auto; left: 20px; }
-    .hud-ticks i { width: 14px; }
-    .hud-wx { display: none; }
+    html.home { scroll-padding-top: calc(var(--head) + var(--win)); }
+    body[data-page="home"] { background: var(--pn-card); }
+    #still, #tunnel { height: var(--win); z-index: 3; }
+    body[data-page="home"] .site-foot { z-index: 2; }   /* beneath the window, like the rest of the text */
+    .stations { padding-top: calc(var(--head) + var(--win)); }
+    .st, .st[data-side="right"] { min-height: calc(100vh - var(--head) - var(--win)); min-height: calc(100svh - var(--head) - var(--win)); align-items: flex-start; justify-content: flex-start; padding: 28px 20px 36px; background: var(--pn-card); }
+    .st + .st { border-top: 1px solid var(--pn-line); }
+    .panel { width: 100%; max-width: 620px; padding: 0; border-radius: 0; background: none; }
+    .panel h1 { font-size: clamp(1.6rem, 7vw, 2.2rem); }
+    .panel h2 { font-size: clamp(1.5rem, 6.4vw, 2rem); }
+    .panel p, .panel .lead, .avail { font-size: 1.0625rem !important; line-height: 1.55; }
+    .rail, .cue, .hud { display: none; }
   }
   @media (max-width: 760px) {
-    .hud { display: none; }
-    .x { display: none !important; }
-    .rows li:nth-child(n+4) { display: none; }
-    .pbtns { gap: 8px 18px; margin-top: 16px; }
-    .pbtn { min-height: 42px; font-size: .9063rem; }
-    .pbtn.primary { padding: 0 18px; }
-    .rows li, .proj a, .skills div { padding: 8px 0; }
     .rows li { grid-template-columns: minmax(0, 1fr); }
-    .rows em { grid-column: 1; grid-row: auto; text-align: left; max-width: none; font-size: .8125rem; }
-    .rows span { font-size: .8125rem; }
-    .proj a { grid-template-columns: 60px minmax(0, 1fr); gap: 12px; }
-    .proj img { width: 60px; height: 45px; border-radius: 5px; }
-    .proj span span { font-size: .8125rem; }
-    .route { margin-top: 14px; }
-    .avail { font-size: .875rem !important; margin-top: 10px; }
+    .rows em { grid-column: 1; grid-row: auto; text-align: left; max-width: none; }
+    .rows b, .proj b { font-size: 1.0625rem; } .rows span, .rows em, .proj span span { font-size: .9375rem; }
   }
   @media (max-width: 380px) { .st, .st[data-side="right"] { padding-left: 16px; padding-right: 16px; } }
-  /* short phones: headings, key facts and the way on */
-  @media (max-width: 760px) and (max-height: 740px) {
-    .panel > p:not(.avail):not(.minor), .rows span, .proj span span { display: none; }
-    .panel h1 { font-size: 1.4rem; } .panel h2 { font-size: 1.35rem; }
-    .rows li, .proj a, .skills div { padding: 6px 0; } .pbtns { margin-top: 12px; }
-    .rows li:nth-child(n+4) { display: none; }
-  }
-  @media (prefers-reduced-motion: reduce) { .panel { transition: opacity .3s; } .js .st:not(.cur) .panel, body.loading .st .panel { transform: none; } }
-  html:not(.js) .panel { opacity: 1 !important; transform: none !important; }
 </style>
 </head>
-<body class="loading" data-page="home" data-st="0" data-side="left">
+<body class="loading" data-page="home" data-st="0">
+<script>if (window.__skipCover) document.body.classList.remove('loading');</script>
 <div id="cover" role="dialog" aria-label="Welcome">
   <canvas id="veil" aria-hidden="true"></canvas>
   <canvas id="flow" aria-hidden="true"></canvas>
@@ -281,9 +261,8 @@
 <a class="office-tab" href="laptop.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg><span>My office</span></a>
 <!-- /shell:header -->
 
+<div id="still" aria-hidden="true"></div>
 <canvas id="tunnel" aria-hidden="true"></canvas>
-<div class="lens" aria-hidden="true"></div>
-<div class="scrim l" aria-hidden="true"></div><div class="scrim r" aria-hidden="true"></div><div class="scrim b" aria-hidden="true"></div>
 <div class="hud" aria-hidden="true">
   <p class="hud-wx" id="hud-wx" data-no-i18n></p>
   <div class="hud-ticks"><i></i><i></i><i></i><i></i><i></i></div>
@@ -308,7 +287,7 @@
 
 <main id="main" class="stations">
 
-  <section class="st cur" id="welcome" data-side="left" aria-label="Welcome">
+  <section class="st" id="welcome" data-side="left" aria-label="Welcome">
     <div class="panel">
       <h1>I design things that move, from wind turbines and robots to the business that gets them built.</h1>
       <p class="lead">Second-year Mechanical Engineering student at the University of Toronto, with minors in Mechatronics &amp; Robotics, Engineering Business, and Advanced Manufacturing. I work where design, research and business meet, most recently as the team captain of the UofT Wind Turbine Design Team. Behind this page is our 2025–26 turbine in the wind tunnel at TU Delft. Scroll to watch it assembled part by part and learn about my work and interests, and get in touch to hear more.</p>
@@ -413,46 +392,50 @@
 
 <script>
 (function () {
+  // a reload starts at the top, under the cover; once the visitor is in, nothing moves the page
+  function top() { if (document.body.classList.contains('loading') && !location.hash && scrollY) scrollTo({ top: 0, behavior: 'instant' }); }
+  if (!window.__skipCover) { top(); addEventListener('load', function () { top(); setTimeout(top, 0); setTimeout(top, 120); }); }
+})();
+(function () {
   // the cover fills as the page loads; the 3D (vawt.js) reports when it is ready
   var S = window.__story, Hm = window.__home, t0 = performance.now();
   (function tick() { if (S.has3d) return; S.buildProgress = Math.max(S.buildProgress || 0, Math.min(.6, (performance.now() - t0) / 1600)); requestAnimationFrame(tick); })();
-  if (!window.WebGLRenderingContext) document.body.classList.add('no3d');
-  setTimeout(function () { if (!S.has3d) { document.body.classList.add('no3d'); S.has3d = true; } }, 15000);
+  if (!window.WebGLRenderingContext) { document.body.classList.add('no3d'); S.has3d = true; }
+  // nobody waits long: after a second and a half the way in opens on the still picture, and the 3D fades in when it is ready
+  setTimeout(function () { S.openAnyway = true; }, 1500);
 
-  // phone-style layout (the 3D on top, the panel as a sheet) on phones and portrait tablets
+  // phone-style layout (the scene in a window above the text) on phones and portrait tablets
   var mq = matchMedia('(max-width: 760px), (max-width: 1100px) and (orientation: portrait)');
-  function layout() { Hm.sheet = mq.matches; if (Hm.redraw) Hm.redraw(); measure(); }
-  if (mq.addEventListener) mq.addEventListener('change', layout); else mq.addListener(layout);
 
-  // where the visitor is: s = 0 … 6, fractional between stations
+  /* Where the visitor is: s = 0 … 5, fractional between stations. This only reads the scroll position; nothing
+     here (or anywhere on the page) moves it. Positions are measured when the layout changes, never while scrolling. */
   var secs = [].slice.call(document.querySelectorAll('.st')), rail = [].slice.call(document.querySelectorAll('#rail a'));
   var steps = [].slice.call(document.querySelectorAll('#hud-steps li')), ticks = [].slice.call(document.querySelectorAll('.hud-ticks i'));
-  var foot = document.querySelector('.site-foot'), K = [], cur = -1;
+  var foot = document.querySelector('.site-foot'), still = document.getElementById('still'), K = [], end = 1e9, cur = -1, past = false;
   function measure() {
-    var y = scrollY;
-    K = secs.map(function (el) { return el.getBoundingClientRect().top + y; });
+    var y = scrollY, sheet = mq.matches, edge = sheet ? still.getBoundingClientRect().bottom : 0;   // where a station's top counts as "arrived"
+    if (sheet !== Hm.sheet) { Hm.sheet = sheet; if (Hm.redraw) Hm.redraw(); }
+    K = secs.map(function (el) { return el.getBoundingClientRect().top + y - edge; });
+    end = sheet ? 1e9 : foot.getBoundingClientRect().top + y - innerHeight * .2;                    // the footer has covered the scene
     update();
   }
   function update() {
-    var y = scrollY, i = 0;
+    var y = Math.max(0, scrollY), i = 0;                                                            // (iOS reports negative values in the rubber band)
     while (i < K.length - 1 && y >= K[i + 1] - 1) i++;
     var f = i < K.length - 1 ? (y - K[i]) / Math.max(1, K[i + 1] - K[i]) : 0;
     Hm.s = Math.max(0, Math.min(K.length - 1, i + Math.max(0, Math.min(1, f))));
-    // a station's text shows once its part has landed: between stations the crane has the screen to itself
-    var n = Math.round(Hm.s), landed = Math.abs(Hm.s - n) < .2;
-    secs.forEach(function (el, k) { el.classList.toggle('cur', landed && k === n); });
+    var n = Math.round(Hm.s);
     if (n !== cur) {
       cur = n; document.body.setAttribute('data-st', n);
       rail.forEach(function (a, k) { a.classList.toggle('on', k === n); if (k === n) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-      document.body.setAttribute('data-side', secs[n].getAttribute('data-side'));
       steps.forEach(function (li, k) { li.classList.toggle('on', k === n); }); ticks.forEach(function (t, k) { t.classList.toggle('on', k < n); });
     }
-    document.body.classList.toggle('past-end', foot.getBoundingClientRect().top < innerHeight * .45);
+    if (y > end !== past) { past = !past; document.body.classList.toggle('past-end', past); }
   }
   addEventListener('scroll', update, { passive: true });
   addEventListener('resize', measure); addEventListener('load', measure);
   if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.getElementById('main'));
-  layout();
+  measure();
 
   // the live wind in Toronto, under the build readout
   var wx = document.getElementById('hud-wx');
@@ -465,6 +448,7 @@
    Entering: the letters break into particles that the wind carries off, and the dark screen itself is
    blown away in streaks, gust by gust, uncovering the Rockies while the camera dives in. */
 (function () {
+  if (window.__skipCover) { window.__story.coverOpaque = false; document.getElementById('cover').remove(); return; }
   var S = window.__story, cover = document.getElementById('cover'), btn = document.getElementById('cv-enter');
   var fill = document.getElementById('cv-fill'), pct = document.getElementById('cv-pct'), word = document.getElementById('cv-word');
   var veil = document.getElementById('veil'), flow = document.getElementById('flow'), letters = document.getElementById('letters');
@@ -624,6 +608,8 @@
     if (ex >= 0) exitFrame(ex, dt);
   }
 
+  function toHash() { try { history.scrollRestoration = 'auto'; } catch (e) {} var el = location.hash && document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView({ behavior: 'instant' }); }
+
   // ── the way in ───────────────────────────────────────────────
   var BANDS = 26, delays = [];
   for (var b = 0; b < BANDS; b++) delays.push(.12 + .22 * Math.abs(Math.sin(b * 1.7)) + (b % 4) * .035 + Math.random() * .06);
@@ -656,8 +642,8 @@
     if (ex > 1.45) vx.clearRect(0, 0, W, H);
     // 3. streamlines thin out into the scene
     flow.style.opacity = String(Math.max(0, 1 - Math.max(0, ex - .9) / .7));
-    if (ex > .55 && document.body.classList.contains('loading')) { document.body.classList.remove('loading'); if (window.__lenis) window.__lenis.start(); }
-    if (ex > 1.75) { running = false; cover.remove(); if (location.hash) { var el = document.querySelector(location.hash); if (el) el.scrollIntoView(); } }
+    if (ex > .55 && document.body.classList.contains('loading')) { document.body.classList.remove('loading'); toHash(); }   // before the visitor can scroll, never after
+    if (ex > 1.75) { running = false; cover.remove(); }
   }
 
   // progress ring: follows the 3D build, never jumps
@@ -665,25 +651,19 @@
   function progress() {
     if (entered) return;
     requestAnimationFrame(progress);
-    var target = S.has3d || document.body.classList.contains('no3d') ? 1 : (S.buildProgress || 0) * .97;
-    shown += (target - shown) * .12; if (target === 1 && shown > .985) shown = 1;
+    var target = S.has3d || S.openAnyway || document.body.classList.contains('no3d') ? 1 : (S.buildProgress || 0) * .97;
+    shown += (target - shown) * (target === 1 ? .45 : .22); if (target === 1 && shown > .985) shown = 1;
     fill.style.transform = 'scaleX(' + shown.toFixed(3) + ')';
     if (!ready) pct.textContent = Math.round(shown * 100) + '%';
     if (shown === 1 && !ready) {
       ready = true; btn.disabled = false; btn.classList.add('ready'); cover.classList.add('ready'); word.textContent = 'Enter'; pct.remove(); btn.removeAttribute('aria-label');
-      // straight in only when arriving from another page of this site; a reload (Ctrl+R) or a fresh visit shows the cover
-      var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type, fromSite = false, seen = false;
-      try { seen = sessionStorage.getItem('cl-entered') === '1'; fromSite = !!document.referrer && new URL(document.referrer).origin === location.origin; if (sessionStorage.getItem('cl-reload') === '1') { sessionStorage.removeItem('cl-reload'); nav = 'reload'; } } catch (e) {}
-      if (nav !== 'reload' && seen && fromSite) enter(true);
-      else if (nav !== 'reload' && location.hash && fromSite) enter(true);
     }
   }
-  function enter(quick) {
+  function enter() {
     if (!ready || entered) return; entered = true;
     try { sessionStorage.setItem('cl-entered', '1'); } catch (e) {}
-    if (!quick && window.__sound) window.__sound.enter();          // the whoosh, and the score fading in (this click unlocks audio)
-    if (reduce || quick) {                                         // reduced motion, or already seen this visit: straight in
-      if (quick && location.hash) { var el = document.querySelector(location.hash); if (el) requestAnimationFrame(function () { el.scrollIntoView(); }); } cover.classList.add('leaving'); S.coverOpaque = false; S.introStart = performance.now(); document.body.classList.remove('loading'); if (window.__lenis) window.__lenis.start(); running = false; cover.remove(); return; }
+    if (reduce) {                                                  // reduced motion: straight in
+      S.coverOpaque = false; document.body.classList.remove('loading'); toHash(); running = false; cover.remove(); return; }
     // the streams rush into the button for a beat, then the name is blown apart
     btn.classList.add('firing'); gatherT0 = performance.now();
     setTimeout(function () {
@@ -695,7 +675,7 @@
     }, 380);
   }
   // only the button opens the site (Enter/Space work on it once focused)
-  btn.addEventListener('click', function () { enter(false); });
+  btn.addEventListener('click', enter);
   btn.addEventListener('pointerenter', function () { hoverOn = ready; });
   btn.addEventListener('pointerleave', function () { hoverOn = false; });
   btn.addEventListener('focus', function () { hoverOn = ready; }); btn.addEventListener('blur', function () { hoverOn = false; });
@@ -712,6 +692,6 @@
   requestAnimationFrame(progress);
 })();
 </script>
-<script type="module" src="vawt.js?v=7"></script>
+<script type="module" src="vawt.js?v=8" onerror="document.body.classList.add('no3d')"></script>
 </body>
 </html>

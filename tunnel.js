@@ -15,7 +15,6 @@
    x runs downstream.
 ═══════════════════════════════════════════════════════════════════ */
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -33,6 +32,12 @@ const tier = (() => {
 const lite = phone || tier === 'low';
 const noGov = /[?&]nogov\b/.test(location.search);   // for testing the full pipeline on slow machines
 
+/* This scene is built while the reader is already scrolling the story, so it is built in small steps, and each step
+   waits (up to two seconds) for a moment when the page is not being scrolled. */
+let dirty = true, shadowDirty = true;
+const waits = [], breathe = () => new Promise(r => {
+  const t0 = performance.now(); (function go() { const n = performance.now(); if (n - (Tn.scrolledAt || 0) < 180 && n - t0 < 2000) setTimeout(go, 60); else setTimeout(r, 0); })();
+});
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
 catch (e) { Tn.failed = true; throw e; }
@@ -46,7 +51,6 @@ renderer.shadowMap.autoUpdate = false;
 
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;   // until the hall's own light (a real HDR of an industrial hall) arrives
 scene.fog = new THREE.Fog(0, 12, 34);
 const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, .05, 60);
 
@@ -57,7 +61,8 @@ const TAU = Math.PI * 2, sm = x => { x = Math.max(0, Math.min(1, x)); return x *
 const ANISO = Math.min(renderer.capabilities.getMaxAnisotropy(), lite ? 4 : 8), Q = lite ? 512 : 1024;
 const loader = new THREE.TextureLoader();
 function tex(url, srgb, rep) {
-  const t = loader.load(url, () => { dirty = true; shadowDirty = true; });
+  let done; waits.push(new Promise(r => { done = r; }));
+  const t = loader.load(url, () => { dirty = shadowDirty = true; done(t); }, undefined, () => done(null));
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = ANISO;
   t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(rep[0], rep[1]);
   return t;
@@ -195,6 +200,7 @@ function bake(group) {
   return group;
 }
 
+await breathe();
 /* ══ the hall ══ modelled on the open-jet facility at Delft: acoustic panels, tiled floor, a sectional
    roller door, linear LED lights hung from steel trusses, and the blue nozzle with its dark contraction */
 const TABLE_H = .62, T0 = V(0, TABLE_H, 0);
@@ -249,7 +255,7 @@ const noz = new THREE.Group(); hall.add(noz);
   for (const sy of [-1, 1]) noz.add(at(mesh(box(.06, .08, NOZ_S + .1), M.nozzleBlue), NOZ_X + .3, NOZ_Y + sy * (NOZ_S / 2 + .04), 0));
   for (const sz of [-1, 1]) noz.add(at(mesh(box(.06, NOZ_S + .1, .08), M.nozzleBlue), NOZ_X + .3, NOZ_Y, sz * (NOZ_S / 2 + .04)));
   const L = 3.4, S2 = NOZ_S * 1.8, a = NOZ_S / 2, b = S2 / 2, x0 = NOZ_X - .25, x1 = x0 - L, Y = NOZ_Y;
-  const quad = p => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p.flat(), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals(); g.setAttribute('color', new THREE.Float32BufferAttribute([.9, .9, .9, .9, .9, .9, .03, .03, .03, .03, .03, .03], 3)); const q = new THREE.Group(); q.add(mesh(g, M.nozzleIn, false, true), mesh(g, M.nozzleOut, true, true)); return q; };
+  const quad = p => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p.flat(), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals(); g.setAttribute('color', new THREE.Float32BufferAttribute([.9, .9, .9, .9, .9, .9, .03, .03, .03, .03, .03, .03], 3)); const q = new THREE.Group(), inner = mesh(g, M.nozzleIn, false, true); inner.userData.keep = true; q.add(inner, mesh(g, M.nozzleOut, true, true)); return q; };
   noz.add(quad([[x0, Y + a, -a], [x0, Y + a, a], [x1, Y + b, b], [x1, Y + b, -b]]));
   noz.add(quad([[x0, Y - a, a], [x0, Y - a, -a], [x1, Y - b, -b], [x1, Y - b, b]]));
   noz.add(quad([[x0, Y + a, a], [x0, Y - a, a], [x1, Y - b, b], [x1, Y + b, b]]));
@@ -304,6 +310,7 @@ const noz = new THREE.Group(); hall.add(noz);
   hall.add(mesh(new THREE.TubeGeometry(cab, 30, .009, 6), M.black, false));
 }
 
+await breathe(); bake(hall); await breathe();   // the hall never moves: one mesh per material
 /* ══ the turbine ══ heights in metres above the table top */
 const H = { post: .86, mastTop: 1.18, drumTop: 1.36, swash: 1.43, armLo: 1.52, armMid: 1.84, armHi: 2.16, bladeLo: 1.50, bladeHi: 2.18, top: 2.21 };
 const R = .62, CHORD = .10;
@@ -332,7 +339,7 @@ const stand = new THREE.Group();
   const w = new THREE.CatmullRomCurve3([V(.03, H.mastTop - .02, .03), V(.05, H.post + .2, .045), V(.035, .62, .06), V(.02, .53, .07)]);
   stand.add(mesh(new THREE.TubeGeometry(w, 16, .004, 5), M.white));
 }
-const standG = bake(stand);
+const standG = bake(stand); await breathe();
 // 2 · drivetrain, as in the photo: steel base plate, generator, acetal plate, extrusions, belt, brake disc, bearing
 const drive = new THREE.Group();
 {
@@ -360,7 +367,7 @@ const drive = new THREE.Group();
   const w = new THREE.CatmullRomCurve3([V(.05, b + .03, .02), V(.085, b + .01, .05), V(.06, b - .06, .05)]);
   drive.add(mesh(new THREE.TubeGeometry(w, 10, .003, 5), M.black));
 }
-bake(drive);
+bake(drive); await breathe();
 // 3 · rotor frame: shaft, the white centre column, aluminium hub plates and nine banded arms
 const frame = new THREE.Group();
 {
@@ -382,7 +389,7 @@ const frame = new THREE.Group();
   }
   frame.add(at(mesh(cyl(.03, .02, .03, 20), M.aluDark), 0, H.top + .01, 0));
 }
-bake(frame);
+bake(frame); await breathe();
 
 // 4 · three blades, new: gloss-white composite with rounded navy tip caps, aluminium clamps where each arm
 // meets the blade, a pivot at the quarter chord, a pitch horn at the root and the team's name on the outer face
@@ -426,7 +433,7 @@ const cover = new THREE.Group();
   at(c, 0, (H.mastTop + H.drumTop) / 2, 0); cover.add(c);
   for (const y of [H.mastTop + .003, H.drumTop - .003]) cover.add(at(mesh(new THREE.TorusGeometry(.113, .003, 6, 40).rotateX(Math.PI / 2), M.tape), 0, y, 0));
 }
-bake(cover);
+bake(cover); await breathe();
 
 /* the active pitch system, on the drum's top plate: three linear
    actuators tilt a non-rotating lower ring; the upper ring turns with the rotor on a bearing. Each blade is
@@ -551,11 +558,10 @@ function air(dt, windOn, time) {
 }
 
 /* ══ light and theme: the hall's lights on (light theme) or the hall after hours, one work light on the rig (dark) ══ */
-new RGBELoader().load('tex/hall-env.hdr', t => {
-  t.mapping = THREE.EquirectangularReflectionMapping;
-  const old = scene.environment; scene.environment = pmrem.fromEquirectangular(t).texture; t.dispose(); if (old) old.dispose();
-  dirty = true;
-});
+waits.push(new Promise(done => new RGBELoader().load('tex/hall-env.hdr', t => {
+  t.mapping = THREE.EquirectangularReflectionMapping; scene.environment = pmrem.fromEquirectangular(t).texture; t.dispose(); dirty = true; done();
+}, undefined, () => done())));
+await breathe();
 const hemi = new THREE.HemisphereLight(0xffffff, 0x50555C, .35);
 const key = new THREE.DirectionalLight(0xffffff, 2.2);   // the bank of ceiling lights over the rig, as one soft source
 key.position.set(1.5, 9, 2.5); key.target.position.set(0, 1.2, 0); key.castShadow = true;
@@ -586,30 +592,9 @@ function applyTheme() {
 
 let CW = 1, CH = 1;
 function size() {
-  CW = innerWidth; CH = innerHeight;
-  renderer.setSize(CW, CH, false); camera.aspect = CW / CH; dirty = true;
-  if (composer) { composer.setPixelRatio(dpr); composer.setSize(CW, CH); }
+  const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; if (w === CW && h === CH) return;   // a phone's sliding toolbar doesn't count
+  CW = w; CH = h; renderer.setSize(CW, CH, false); camera.aspect = CW / CH; dirty = true;
 }
-
-/* ══ post: on capable hardware, ambient occlusion (GTAO), a little bloom on the lights, then tone mapping ══ */
-let composer = null, gtao = null;
-function dropPost() { if (!composer) return; composer.dispose(); composer = null; try { localStorage.setItem('cl-gfx', 'low'); } catch (e) {} dirty = true; }
-function loadPost() {
-  if (lite) return;
-  Promise.all(['EffectComposer', 'RenderPass', 'GTAOPass', 'UnrealBloomPass', 'OutputPass'].map(n => import(`three/addons/postprocessing/${n}.js`))).then(([E, R, G, B, O]) => {
-    const rt = new THREE.WebGLRenderTarget(CW * dpr, CH * dpr, { type: THREE.HalfFloatType, samples: 4 });
-    const c = new E.EffectComposer(renderer, rt); c.setPixelRatio(dpr); c.setSize(CW, CH);
-    c.addPass(new R.RenderPass(scene, camera));
-    gtao = new G.GTAOPass(scene, camera, CW, CH);
-    gtao.updateGtaoMaterial({ radius: .3, distanceExponent: 1.4, thickness: 1, scale: 1.1, samples: 12, distanceFallOff: 1 });
-    gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, rings: 2, samples: 12 });
-    gtao.blendIntensity = .85; c.addPass(gtao);
-    c.addPass(new B.UnrealBloomPass(new THREE.Vector2(CW, CH), .22, .55, .96));
-    c.addPass(new O.OutputPass());
-    composer = c; dirty = true;
-  }).catch(() => {});
-}
-
 
 /* ══ camera: one shot per tunnel section; side-column screens and phone-style screens have their own ══
    p camera, t target, f vertical field of view, off sideways shift of the picture (fraction of the width) */
@@ -629,7 +614,7 @@ const NS = SHOT.side.length - 1;
 
 /* ══ the loop: draws only while the tunnel layer is showing ══ */
 // (more shots above are kept for a longer tunnel sequence; story.html uses the first)
-let dirty = true, shadowDirty = true, tShown = 0, spin = 0, spinV = 0, last = performance.now(), first = true, t = 0;
+let tShown = 0, spin = 0, spinV = 0, last = performance.now(), first = true, t = 0;
 let liveKmh = 12;
 if (window.__wx) window.__wx.on(d => { if (d && d.speed != null) liveKmh = d.speed; });
 let slowFrames = 0, frameN = 0;
@@ -640,7 +625,7 @@ function tick(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (document.hidden || (!(Tn.op > 0) && !first)) return;
   frameN++;
-  const k = reduceMotion ? 1 : 1 - Math.exp(-dt * 5);
+  const k = reduceMotion ? 1 : 1 - Math.exp(-dt * 22);
   const tT = Math.max(0, Math.min(NS, Tn.t || 0)), tPrev = tShown;
   tShown += (tT - tShown) * k; if (Math.abs(tT - tShown) < 1e-4) tShown = tT;
   const i = Math.min(NS - 1, Math.floor(tShown)), f = sm(tShown - i);
@@ -672,25 +657,27 @@ function tick(now) {
   camera.position.lerpVectors(sa.p, sb.p, f); _ct.lerpVectors(sa.t, sb.t, f);
   camera.fov = lerp(sa.f, sb.f, f); camera.aspect = CW / CH;
   const ar = CW / CH; if (!Tn.sheet && ar < 1.3) camera.fov *= 1.3 / ar;
-  if (!reduceMotion) { camera.position.x += Math.sin(t * .23) * .018; camera.position.y += Math.sin(t * .31 + 1) * .012; _ct.y += Math.sin(t * .19) * .006; }   // a held camera, not a locked-off one
   camera.lookAt(_ct);
   const off = Tn.sheet ? 0 : lerp(sa.off || 0, sb.off || 0, f);
   camera.setViewOffset(CW, CH, -off * CW, Tn.sheet ? CH * .2 : 0, CW, CH);
   camera.updateProjectionMatrix();
 
   if (shadowDirty || frameN % (lite ? 6 : 2) === 0) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
-  if (composer) composer.render(); else renderer.render(scene, camera);
-  // a simple governor: lower the resolution if frames run long (post-processing goes first)
+  renderer.render(scene, camera);
+  // a simple governor: lower the resolution if frames run long 
   if (!first && !noGov && Tn.op > .99) {
-    if (dt > .03) { if (++slowFrames > 45 && composer) { dropPost(); slowFrames = 0; } else if (slowFrames > 45 && dpr > .75) { dpr = Math.max(.75, dpr - .25); renderer.setPixelRatio(dpr); renderer.setSize(CW, CH, false); slowFrames = 0; } }
+    if (dt > .03) { if (++slowFrames > 30 && dpr > .75) { dpr = Math.max(.75, dpr - .25); renderer.setPixelRatio(dpr); renderer.setSize(CW, CH, false); slowFrames = 0; } }
     else slowFrames = Math.max(0, slowFrames - 2);
   }
   dirty = false;
-  if (first) { first = false; Tn.ready = true; setTimeout(loadPost, 400); }
+  if (first) { first = false; Tn.ready = true; }
 }
 addEventListener('resize', size);
 addEventListener('cl-themechange', applyTheme);
 Tn.redraw = () => { dirty = true; };
-size(); applyTheme();
-(renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()).then(() => requestAnimationFrame(tick));
+await Promise.race([Promise.all(waits), new Promise(r => setTimeout(r, 8000))]);
+size(); applyTheme(); await breathe();
+if (renderer.compileAsync) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera);
+for (const p of waits) { const x = await Promise.race([p, null]); if (x && x.isTexture) { renderer.initTexture(x); await breathe(); } }
+requestAnimationFrame(tick);
 Tn.debug = { renderer, scene, camera, tier, blades, swash, info: () => renderer.info };

@@ -41,7 +41,7 @@
       ['sirmione',  'Sirmione, Italy',        45.4934,   10.6081, 'Preserved medieval streets on a lake peninsula, old European architecture that survived because it was over-engineered from the start.'],
     ];
 
-    const map = L.map(el, { scrollWheelZoom: false, worldCopyJump: true })
+    const map = L.map(el, { scrollWheelZoom: false, worldCopyJump: true, dragging: !matchMedia('(pointer: coarse)').matches })
       .setView([38, 25], 2);
     L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=cb1_2dqx_1_dbd717915a7343be2d12132d', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
