@@ -2554,5 +2554,6 @@ window.CL_I18N.zh = {
  "Verify this certificate": "验证此证书",
  "See all my certificates": "查看我的全部证书",
  "Certified": "认证",
- "SolidWorks Design Professional (CSWP), Microsoft Python": "SolidWorks Design Professional（CSWP）、Microsoft Python"
+ "SolidWorks Design Professional (CSWP) and Additive Manufacturing Associate, Microsoft Python": "SolidWorks Design Professional（CSWP）、Additive Manufacturing Associate（增材制造）、Microsoft Python",
+ "SolidWorks Additive Manufacturing Associate": "SolidWorks Additive Manufacturing Associate（增材制造）认证"
 };

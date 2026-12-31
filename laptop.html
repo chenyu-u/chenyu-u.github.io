@@ -455,6 +455,7 @@ const CERTS = [   // top to bottom
     { num: 3, name: 'Automation and Scripting with Python',        url: 'https://coursera.org/verify/VAKUG6JH4FDI' } ] },
   { x: 100, list: [
     { num: 5, name: 'SolidWorks Design Professional (CSWP)',       url: 'https://cv.virtualtester.com/qr/?b=SLDWRKS&i=C-L2HFQCJKN8' },
+    { num: 6, name: 'SolidWorks Additive Manufacturing Associate', url: 'https://cv.virtualtester.com/qr/?b=SLDWRKS&i=C-K42UY7LMVQ' },
     { num: 4, name: 'SolidWorks Design Associate (CSWA)',          url: 'https://cv.virtualtester.com/qr/?b=SLDWRKS&i=C-39Z2HL47EF' } ] },
 ];
 const CERT_Y = 78, CERT_GAP = 38;   // middle of each column, and the step between frames
@@ -1429,7 +1430,7 @@ const VIEWS = [
   { id: 'laptop',  label: 'Laptop',       laptop: true },
   { id: 'arm',     label: 'Robot arm',    pos: V(-14, 44, 70),   look: V(-56, 12, -4), w: 85, action: { href: 'robot-sim.html', text: 'Open the robot arm simulator' } },
   { id: 'certs',   label: 'Certificates', pos: V(-5, 70, 70),    look: V(-5, 70, -62), w: 266, action: { href: 'resume.html#certificates', text: 'See all my certificates' },
-    near: { pos: V(100, 73.5, 20), look: V(100, 73.5, -62), w: 44 } },   // phones: the room is too shallow to fit both columns, so show the SolidWorks one
+    near: { pos: V(100, 69.5, 84), look: V(100, 69.5, -62), w: 44 } },   // phones: the room is too shallow to fit both columns, so show the SolidWorks one
   { id: 'window',  label: 'Window',       pos: V(-6, 58, 64),    look: V(-6, 62, -62), w: 150, action: { href: 'resume.html', text: 'Read my resume' } },
   { id: 'printer', label: '3D printer',   pos: V(70, 6, 104),    look: V(120, -40, 20), w: 70 },
   { id: 'shelf',   label: 'Bookshelf',    pos: V(40, 28, 100),   look: V(-160, 18, 70), w: 120 },

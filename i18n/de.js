@@ -2546,5 +2546,6 @@ window.CL_I18N.de = {
  "Verify this certificate": "Dieses Zertifikat überprüfen",
  "See all my certificates": "Alle meine Zertifikate ansehen",
  "Certified": "Zertifiziert",
- "SolidWorks Design Professional (CSWP), Microsoft Python": "SolidWorks Design Professional (CSWP), Microsoft Python"
+ "SolidWorks Design Professional (CSWP) and Additive Manufacturing Associate, Microsoft Python": "SolidWorks Design Professional (CSWP) und Additive Manufacturing Associate, Microsoft Python",
+ "SolidWorks Additive Manufacturing Associate": "SolidWorks Additive Manufacturing Associate"
 };
