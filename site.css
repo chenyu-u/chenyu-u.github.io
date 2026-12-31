@@ -46,6 +46,14 @@ figure.frame > img, figure.frame > a, figure.frame > a > img, .proj-img-wrap > .
 figure.frame img, .proj-img-wrap .proj-img, .hob-card:not(.hob-wide) > .lb-trigger > img, .travel-gallery > img, .hockey-photos > img { object-fit: contain; }
 figure.frame.white img, .proj-img-wrap.img-contain .proj-img { padding: 6%; }
 [data-images] figure.frame, figure.frame[data-images], .travel-gallery, .hockey-photos { cursor: zoom-in; }
+/* certificates (resume.html): whole page on white, name, issuer and a link to check it */
+.certs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+.pic.cert > .frame { aspect-ratio: 1.414; background: #fff; outline: 1px solid var(--rule); outline-offset: -1px; cursor: zoom-in; }
+.cert figcaption { font-size: var(--t-small); color: var(--ink-2); margin-top: .8rem; }
+.cert h3 { font-size: var(--t-body); line-height: 1.35; }
+.cert figcaption a { display: inline-block; padding: .35rem 0; }
+@media (max-width: 900px) { .certs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .certs { grid-template-columns: 1fr; } }
 /* a framed photo with a short caption under it (figure.pic > .frame + figcaption) */
 figure.pic { margin: 0; }
 .pic > .frame { position: relative; display: block; aspect-ratio: 4 / 3; background: var(--paper-2); border-radius: 4px; overflow: hidden; }

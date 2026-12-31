@@ -110,6 +110,8 @@
   #certview img{max-width:94%;max-height:88%;object-fit:contain;border-radius:6px;box-shadow:0 12px 50px rgba(0,0,0,.6);background:#fff}
   #certback{position:fixed;top:16px;left:16px;font:700 15px var(--f);background:#fff;color:#14202B;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
 
+  #certlink{position:fixed;top:16px;right:16px;font:700 15px var(--f);background:#fff;color:#14202B;border-radius:10px;padding:10px 16px;text-decoration:none}
+
   #fail{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:#F4F7FA;padding:30px}
   #fail .box{max-width:520px;font-size:15px;line-height:1.6;color:#B4342B;white-space:pre-wrap}
   #fail a{color:#1E3765}
@@ -117,6 +119,7 @@
     #masthead .over{display:none}
     #skip a.hide-s{display:none}
     #views{bottom:12px;width:calc(100vw - 24px)}
+    #certlink{top:auto;right:auto;left:50%;bottom:24px;transform:translateX(-50%);white-space:nowrap}
     #viewbar{justify-content:flex-start}
   }
 
@@ -198,6 +201,7 @@
 
 <div id="certview" role="dialog" aria-label="Certificate viewer">
   <button id="certback">Back to the room (Esc)</button>
+  <a id="certlink" target="_blank" rel="noopener">Verify this certificate</a>
   <img id="certimg" alt="Certificate" />
 </div>
 
@@ -437,23 +441,34 @@ for (const sx of [-1, 1]) {
   w.position.set(0, (FLOOR_Y + CEIL_Y)/2, WALL_FRONT_Z);
   scene.add(w);
 }
-/* Four framed certificates on the back wall, two on each side of the window, as textures. Click one to view it full size. */
+/* Framed certificates on the back wall, one column on each side of the window: Python on the left, SolidWorks on the
+   right. Each column centres itself, so a new certificate only needs a line here (up to three a side).
+   Click one to view it full size. */
 const CERT_W = 30, CERT_H = 23;
 const frameMat = new THREE.MeshStandardMaterial({ color: 0x2A2016, roughness:.55 });
 const matteMat = new THREE.MeshStandardMaterial({ color: 0xF3EFE7, roughness:.9 });
 const certObjs = [];   // for raycasting
-const CERTS = [ [-110, 40, 1], [-110, 78, 2], [100, 40, 3], [100, 78, 4] ];
-for (const [cx, cy, num] of CERTS) {
+const CERTS = [   // top to bottom
+  { x: -110, list: [
+    { num: 1, name: 'Python Programming Fundamentals',             url: 'https://coursera.org/verify/L2HW1C4TP26Z' },
+    { num: 2, name: 'Data Analysis and Visualization with Python', url: 'https://coursera.org/verify/13DIF8YTXFED' },
+    { num: 3, name: 'Automation and Scripting with Python',        url: 'https://coursera.org/verify/VAKUG6JH4FDI' } ] },
+  { x: 100, list: [
+    { num: 5, name: 'SolidWorks Design Professional (CSWP)',       url: 'https://cv.virtualtester.com/qr/?b=SLDWRKS&i=C-L2HFQCJKN8' },
+    { num: 4, name: 'SolidWorks Design Associate (CSWA)',          url: 'https://cv.virtualtester.com/qr/?b=SLDWRKS&i=C-39Z2HL47EF' } ] },
+];
+const CERT_Y = 78, CERT_GAP = 38;   // middle of each column, and the step between frames
+for (const { cx, cy, cert } of CERTS.flatMap(c => c.list.map((cert, i) => ({ cx: c.x, cy: CERT_Y + ((c.list.length - 1) / 2 - i) * CERT_GAP, cert })))) {
   const zWall = WALL_BACK_Z;
   const fr = new THREE.Mesh(new THREE.BoxGeometry(CERT_W + 6, CERT_H + 6, 1.4), frameMat);
   fr.position.set(cx, cy, zWall + 1.0); fr.castShadow = true; scene.add(fr);
   const matte = new THREE.Mesh(new THREE.BoxGeometry(CERT_W + 2.5, CERT_H + 2.5, 0.6), matteMat);
   matte.position.set(cx, cy, zWall + 1.7); scene.add(matte);
-  const mat = new THREE.MeshStandardMaterial({ color: 0xFBF9F4, roughness: .7 });
+  const mat = new THREE.MeshBasicMaterial({ color: 0xFBF9F4, toneMapped: false });   // unlit, so the small print keeps its contrast
   const face = new THREE.Mesh(new THREE.PlaneGeometry(CERT_W, CERT_H), mat);
   face.position.set(cx, cy, zWall + 2.1);
-  const src = `certificate-${num}.webp`;
-  face.userData.src = src; face.userData.cert = num;
+  const src = `certificate-${cert.num}.webp`;
+  face.userData.src = src; face.userData.cert = cert;
   loadTex(src, t => {
     const a = t.image.width / t.image.height, b = CERT_W / CERT_H;   // keep the certificate's own shape; the mat shows around it
     face.scale.set(Math.min(1, a / b), Math.min(1, b / a), 1);
@@ -1413,8 +1428,8 @@ const VIEWS = [
   { id: 'desk',    label: 'Desk',         pos: V(0, 64, 132),    look: V(-4, 26, -14), w: 170 },
   { id: 'laptop',  label: 'Laptop',       laptop: true },
   { id: 'arm',     label: 'Robot arm',    pos: V(-14, 44, 70),   look: V(-56, 12, -4), w: 85, action: { href: 'robot-sim.html', text: 'Open the robot arm simulator' } },
-  { id: 'certs',   label: 'Certificates', pos: V(-5, 60, 70),    look: V(-5, 60, -62), w: 250,
-    near: { pos: V(100, 59, 20), look: V(100, 59, -62), w: 44 } },   // phones: the room is too shallow to fit all four, so show the right-hand pair
+  { id: 'certs',   label: 'Certificates', pos: V(-5, 70, 70),    look: V(-5, 70, -62), w: 266, action: { href: 'resume.html#certificates', text: 'See all my certificates' },
+    near: { pos: V(100, 73.5, 20), look: V(100, 73.5, -62), w: 44 } },   // phones: the room is too shallow to fit both columns, so show the SolidWorks one
   { id: 'window',  label: 'Window',       pos: V(-6, 58, 64),    look: V(-6, 62, -62), w: 150, action: { href: 'resume.html', text: 'Read my resume' } },
   { id: 'printer', label: '3D printer',   pos: V(70, 6, 104),    look: V(120, -40, 20), w: 70 },
   { id: 'shelf',   label: 'Bookshelf',    pos: V(40, 28, 100),   look: V(-160, 18, 70), w: 120 },
@@ -1501,7 +1516,8 @@ exitBtn.addEventListener('click', () => goView(0));
 /* Certificate viewer: opens the clicked certificate over the scene with a clear back button. */
 const certView = document.getElementById('certview');
 const certImg  = document.getElementById('certimg');
-function openCert(src) { certImg.src = src; certView.classList.add('open'); }
+const certLink = document.getElementById('certlink');
+function openCert(face) { const c = face.userData.cert; certImg.src = face.userData.src; certImg.alt = c.name; certLink.href = c.url; certView.classList.add('open'); }
 function closeCert() { certView.classList.remove('open'); certImg.src = ''; }
 document.getElementById('certback').addEventListener('click', closeCert);
 certView.addEventListener('click', e => { if (e.target === certView) closeCert(); });
@@ -1515,7 +1531,7 @@ function pick(x, y) {
   const hit = ray.intersectObjects(pickTargets, true)[0];
   if (!hit) return null;
   let o = hit.object;
-  if (certObjs.includes(o)) { pick.cert = o.userData.src; return 'cert'; }
+  if (certObjs.includes(o)) { pick.cert = o; return 'cert'; }
   if (o === plate || o === plateBack) return 'plate';
   while (o) { if (o === armGroup) return 'arm'; if (o === laptop || o === standBase || o === hole) return 'laptop'; o = o.parent; }
   return null;

@@ -2534,5 +2534,17 @@ window.CL_I18N.de = {
  "Putting the turbine together at Delft (photo 5 of 7)": "Zusammenbau der Turbine in Delft (Foto 5 von 7)",
  "Second-year Mechanical Engineering student at the University of Toronto, with minors in Mechatronics &amp; Robotics, Engineering Business, and Advanced Manufacturing. I work where design, research and business meet, most recently as the team captain of the UofT Wind Turbine Design Team. Behind this page is our 2025–26 turbine in the wind tunnel at TU Delft. Scroll to watch it assembled part by part and learn about my work and interests, and get in touch to hear more.": "Maschinenbaustudent im zweiten Jahr an der University of Toronto mit Nebenfächern in Mechatronik und Robotik, Wirtschaft für Ingenieure sowie fortschrittlicher Fertigung. Ich arbeite dort, wo Konstruktion, Forschung und Wirtschaft zusammenkommen, zuletzt als Teamkapitän des UofT Wind Turbine Design Team. Hinter dieser Seite steht unsere Turbine aus dem Jahrgang 2025–26 im Windkanal der TU Delft. Scrollen Sie, um zu sehen, wie sie Teil für Teil montiert wird, und um mehr über meine Arbeit und Interessen zu erfahren. Für mehr Details melden Sie sich gern.",
  "SolidWorks Design Associate (CSWA)": "SolidWorks Design Associate (CSWA)",
- "33 cities": "33 Städte"
+ "33 cities": "33 Städte",
+ "SolidWorks Design Professional (CSWP)": "SolidWorks Design Professional (CSWP)",
+ "Automation and Scripting with Python": "Automatisierung und Skripting mit Python",
+ "Data Analysis and Visualization with Python": "Datenanalyse und Visualisierung mit Python",
+ "Python Programming Fundamentals": "Grundlagen der Python-Programmierung",
+ "Dassault Systèmes, December 2026": "Dassault Systèmes, Dezember 2026",
+ "Microsoft on Coursera, July 2026": "Microsoft auf Coursera, Juli 2026",
+ "Microsoft on Coursera, June 2026": "Microsoft auf Coursera, Juni 2026",
+ "Verify": "Überprüfen",
+ "Verify this certificate": "Dieses Zertifikat überprüfen",
+ "See all my certificates": "Alle meine Zertifikate ansehen",
+ "Certified": "Zertifiziert",
+ "SolidWorks Design Professional (CSWP), Microsoft Python": "SolidWorks Design Professional (CSWP), Microsoft Python"
 };

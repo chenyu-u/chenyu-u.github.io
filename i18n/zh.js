@@ -2542,5 +2542,17 @@ window.CL_I18N.zh = {
  "Putting the turbine together at Delft (photo 5 of 7)": "在代尔夫特组装涡轮机（第5张，共7张）",
  "Second-year Mechanical Engineering student at the University of Toronto, with minors in Mechatronics &amp; Robotics, Engineering Business, and Advanced Manufacturing. I work where design, research and business meet, most recently as the team captain of the UofT Wind Turbine Design Team. Behind this page is our 2025–26 turbine in the wind tunnel at TU Delft. Scroll to watch it assembled part by part and learn about my work and interests, and get in touch to hear more.": "多伦多大学机械工程专业二年级学生，辅修机电一体化与机器人技术、工程商业和先进制造。我的工作横跨设计、研究与商业，最近担任多伦多大学风力涡轮机设计团队队长。这个页面背后是我们 2025–26 年度的涡轮机，正在代尔夫特理工大学的风洞中。向下滚动，看它逐个部件组装起来，了解我的工作与兴趣；欢迎联系我了解更多。",
  "SolidWorks Design Associate (CSWA)": "SolidWorks Design Associate（CSWA）认证",
- "33 cities": "33个城市"
+ "33 cities": "33个城市",
+ "SolidWorks Design Professional (CSWP)": "SolidWorks Design Professional（CSWP）认证",
+ "Automation and Scripting with Python": "使用 Python 进行自动化与脚本编写",
+ "Data Analysis and Visualization with Python": "使用 Python 进行数据分析与可视化",
+ "Python Programming Fundamentals": "Python 编程基础",
+ "Dassault Systèmes, December 2026": "达索系统，2026年12月",
+ "Microsoft on Coursera, July 2026": "微软（Coursera 平台），2026年7月",
+ "Microsoft on Coursera, June 2026": "微软（Coursera 平台），2026年6月",
+ "Verify": "验证",
+ "Verify this certificate": "验证此证书",
+ "See all my certificates": "查看我的全部证书",
+ "Certified": "认证",
+ "SolidWorks Design Professional (CSWP), Microsoft Python": "SolidWorks Design Professional（CSWP）、Microsoft Python"
 };

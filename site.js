@@ -69,7 +69,7 @@
       openLb(imgs, idx);
     };
     wrap.addEventListener('click', open);
-    wrap.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLb(imgs, 0); } });
+    wrap.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open({ target: wrap.querySelector('img') || wrap }); } });
     var flag = $('.vid-flag', wrap), vi = imgs.findIndex(isVideo);
     if (flag && vi > -1) flag.addEventListener('click', function (e) { e.stopPropagation(); openLb(imgs, vi); });
   });
@@ -192,7 +192,7 @@
 
 /* frames: a photo that does not match its frame's shape gets a blurred fill of itself behind it (see .fill in site.css) */
 (function () {
-  var sel = 'figure.frame:not(.white) > img, .pic:not(.wide) > .frame > img, .proj-img-wrap:not(.img-contain) > .proj-img, .proj-thumbs button > img';
+  var sel = 'figure.frame:not(.white) > img, .pic:not(.wide):not(.cert) > .frame > img, .proj-img-wrap:not(.img-contain) > .proj-img, .proj-thumbs button > img';
   function fit(img) {
     var box = img.parentNode; if (!img.naturalWidth || !box.clientWidth) return;
     var a = img.naturalWidth / img.naturalHeight, b = box.clientWidth / box.clientHeight;
